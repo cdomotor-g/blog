@@ -1,0 +1,372 @@
+<meta charset="utf-8">
+<title>Gear Clock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>@font-face{font-family:Archivo;src:url(../../assets/fonts/archivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
+<style>
+/* VOICE everyday, a toy to think and build with
+   IDEA an open skeleton movement: every wheel, pinion and idler visible on a grained plate, ruby markers
+   PICTURE the live gear train, solved to exact 60:1 and 12:1, with the three dials read at their markers
+   COLOUR night plate #0d1320, ink #e9edf5, blued steel seconds, brass minutes, copper hours, nickel and violet for the train
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT laptop: gears left (sticky), controls right, side view and parts list full width below; phone: title, gears sticky, controls */
+:root{color-scheme:dark;--bg:#0b101b;--plate:#111a2c;--ink:#e9edf5;--mute:#9aa6bb;--line:#24304a;--steel:#5b86e5;--brass:#d6a84e;--copper:#c8774f;--nickel:#9aa6b8;--violet:#8f7bd6;--ruby:#e0284f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.top{padding-block:24px 16px}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.lede{margin:6px 0 0;color:var(--mute);max-width:52ch}
+.readout{display:flex;gap:24px;flex-wrap:wrap}
+.readout div{display:flex;flex-direction:column}
+.lab{font-size:13px;color:var(--mute)}
+.readout b{font-size:clamp(22px,2.6vw,30px);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ratio{color:var(--brass)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.fig{position:sticky;top:12px;height:min(80svh,760px);min-height:380px;border-radius:18px;background-color:var(--plate);background-image:radial-gradient(circle,rgba(255,255,255,.05) 0 8px,transparent 9px),radial-gradient(circle,rgba(255,255,255,.035) 0 8px,transparent 9px);background-size:20px 20px;background-position:0 0,10px 10px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{display:flex;flex-direction:column;gap:14px}
+.box{background:#121a2a;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.box h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.box h2 span{margin-left:auto;font-weight:400;color:var(--mute);font-size:14px}
+.seg{display:flex;background:#0b101b;border:1px solid var(--line);border-radius:10px;padding:3px;flex:1 1 200px}
+.seg button{flex:1;font:600 15px Archivo,sans-serif;color:var(--mute);background:none;border:0;border-radius:8px;padding:8px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0b101b}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:600 15px Archivo,sans-serif;color:var(--ink);background:#1b2640;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
+.btn:hover,.seg button:hover{filter:brightness(1.2)}
+select{font:16px Archivo,sans-serif;color:var(--ink);background:#0b101b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.ctl{margin-top:6px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:15px}
+.ctl output{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl.off{opacity:.4}
+input[type=range]{width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--c:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#26324c var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#26324c var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:5px solid var(--c)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:5px solid var(--c)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#3a1420;border:1px solid #7a2238;font-size:14px}
+.warn:empty{display:none}
+dl{margin:0;display:grid;gap:10px}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+dt{font-size:14px;color:var(--mute)}
+dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.sec{padding-block:36px 8px}
+.sec h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.01em;margin:0 0 4px}
+.sec p{color:var(--mute);margin:0 0 14px;max-width:72ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0e1524}
+#side{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:first-child i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--c)}
+.parts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:20px;align-items:start}
+foot{display:block}
+footer{padding-block:24px 40px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.fig{top:env(safe-area-inset-top,0px);z-index:2;height:50svh;min-height:300px;box-shadow:0 10px 18px -12px #000}.parts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}}
+</style>
+
+<header class="band top">
+  <div class="wrap head">
+    <div>
+      <h1>Gear clock</h1>
+      <p class="lede">Every gear on show. Pinions share axles with the wheels above them to step the speed down to exactly 60:1 and 12:1. Each dial is read at its ruby marker.</p>
+    </div>
+    <div class="readout">
+      <div><span class="lab">Gears read</span><b id="gt">--:--:--</b></div>
+      <div><span class="lab">Clock time</span><b id="rt">--:--:--</b></div>
+      <div><span class="lab">Train ratios</span><b id="ratio">60:1 · 12:1</b></div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap work">
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="A gear train turning three dials for seconds, minutes and hours"></svg></div>
+    <aside class="panel">
+      <div class="box">
+        <div class="row">
+          <div class="seg" id="speed"><button data-speed="1" aria-pressed="true">1×</button><button data-speed="10" aria-pressed="false">10×</button><button data-speed="60" aria-pressed="false">60×</button><button data-speed="600" aria-pressed="false">600×</button></div>
+          <button class="btn" id="sync">Sync</button>
+        </div>
+        <div class="row" style="margin-top:10px"><label for="mod" style="font-size:15px">Module (tooth size)</label><select id="mod" style="margin-left:auto"><option value="0.5">0.5 mm</option><option value="0.8">0.8 mm</option><option value="1" selected>1 mm</option><option value="1.5">1.5 mm</option><option value="2">2 mm</option><option value="3">3 mm</option></select></div>
+      </div>
+      <div class="box" style="--c:var(--steel)"><h2><i></i>Seconds wheel<span>1 turn a minute</span></h2><div id="cS"></div><p class="note">Driven by a 12-tooth motor pinion, shown in grey.</p></div>
+      <div class="box" style="--c:var(--brass)"><h2><i></i>Seconds to minutes<span>60:1</span></h2><div id="cA"></div></div>
+      <div class="box" style="--c:var(--copper)"><h2><i></i>Minutes to hours<span>12:1</span></h2><div id="cB"></div><p class="note">Idlers go in the last step of each section, just before the dial wheel. They bridge a gap or flip direction without changing speed.</p></div>
+      <div class="box"><p class="warn" id="warn"></p><dl id="facts"></dl></div>
+    </aside>
+  </div>
+</main>
+
+<section class="band sec">
+  <div class="wrap">
+    <h2>Side view, unfolded</h2>
+    <p>The train laid out in a straight line, as if cut through every axle. Gears sharing a vertical axle are fixed together; gears that touch side by side mesh. Layers run from the back plate (bottom) to the front plate.</p>
+    <div class="scroll"><svg id="side" height="250"></svg></div>
+    <div class="legend"><span style="--c:var(--steel)"><i></i>seconds arbor</span><span style="--c:var(--brass)"><i></i>minutes arbor</span><span style="--c:var(--copper)"><i></i>hours arbor</span><span style="--c:var(--nickel)"><i></i>intermediate arbor</span><span style="--c:var(--violet)"><i></i>idler</span><span style="--c:#5a6272"><i></i>motor</span></div>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap">
+    <h2>Parts list</h2>
+    <p id="partsNote"></p>
+    <div class="parts">
+      <div class="scroll"><table id="parts"></table></div>
+      <div>
+        <div class="scroll"><table id="dist"></table></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="copy">Copy parts as CSV</button><span id="copied" class="lab"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="wrap">Tooth shapes are drawn for looks; for cutting or printing, generate true involute gears at the listed teeth and module.</div></footer>
+
+<script>
+{
+const TAU=Math.PI*2,D2R=Math.PI/180,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const svg=$('svg'),fig=$('fig'),side=$('side');
+const MAT={sec:['#5b86e5','#a8c3ff','#2a4797','#0b1636'],min:['#d6a84e','#f6dc96','#8a6624','#2b1f08'],hr:['#c8774f','#f0b08c','#7d4127','#2a140b'],mid:['#9aa6b8','#e3e9f2','#56607a','#151a26'],idl:['#8f7bd6','#cbbcff','#4b3c8f','#140d2e'],mot:['#5a6272','#8a93a5','#2a2f3a','#000000']};
+const dk=(h,f)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*f)).toString(16).padStart(2,'0')).join('');
+const defs=el('defs',{},svg);
+for(const m in MAT)for(let p=0;p<3;p++){const f=[.66,.83,1][p],rg=el('radialGradient',{id:`g_${m}_${p}`},defs);
+  el('stop',{offset:0,'stop-color':dk(MAT[m][1],f)},rg);el('stop',{offset:.55,'stop-color':dk(MAT[m][0],f)},rg);el('stop',{offset:1,'stop-color':dk(MAT[m][2],f)},rg)}
+const gearLayer=el('g',{},svg),over=el('g',{},svg);
+
+/* controls */
+const cfg={sw:48,mod:1,A:{n:2,p:8,b:0,i:0,t:20},B:{n:2,p:10,b:0,i:0,t:20}};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const splitTxt=b=>b>.1?'more at the start':b<-.1?'more at the end':'even';
+const defsCtl=[
+  ['cS','sw','Seconds wheel','24','96','1',v=>v+' teeth'],
+  ['cA','A.n','Steps','1','3','1',v=>plural(v,'step')],['cA','A.p','Pinion size','6','20','1',v=>v+' teeth'],['cA','A.b','Split of the reduction','-1','1','0.25',splitTxt],['cA','A.i','Idlers','0','2','1',v=>v?plural(v,'idler'):'none'],['cA','A.t','Idler size','8','40','1',v=>v+' teeth'],
+  ['cB','B.n','Steps','1','3','1',v=>plural(v,'step')],['cB','B.p','Pinion size','6','20','1',v=>v+' teeth'],['cB','B.b','Split of the reduction','-1','1','0.25',splitTxt],['cB','B.i','Idlers','0','2','1',v=>v?plural(v,'idler'):'none'],['cB','B.t','Idler size','8','40','1',v=>v+' teeth']];
+const getC=k=>k.includes('.')?cfg[k[0]][k.slice(2)]:cfg[k];
+const setC=(k,v)=>{if(k.includes('.'))cfg[k[0]][k.slice(2)]=v;else cfg[k]=v};
+const inputs={};
+defsCtl.forEach(([box,key,lab,mn,mx,stp,fmt])=>{
+  const id='i'+key.replace('.',''),d=document.createElement('div');d.className='ctl';
+  d.innerHTML=`<label for="${id}">${lab}<output id="o${id}"></output></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${stp}" value="${getC(key)}">`;
+  $(box).appendChild(d);const inp=d.querySelector('input'),out=d.querySelector('output');
+  const show=()=>{out.textContent=fmt(+inp.value);inp.style.setProperty('--p',((inp.value-mn)/(mx-mn)*100)+'%');inp.style.setProperty('--c',getComputedStyle(d.closest('.box')).getPropertyValue('--c'))};
+  inp.addEventListener('input',()=>{setC(key,+inp.value);show();rebuild()});inputs[key]={d,show};show()});
+$('mod').addEventListener('change',e=>{cfg.mod=+e.target.value;renderInfo()});
+const st={speed:1,t:0,ver:0,sync:-1,bucket:''};
+const nowSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
+st.t=nowSec();
+$('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.speed=+b.dataset.speed;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('sync').addEventListener('click',()=>{st.t=nowSec();st.ver++});
+
+/* solve whole-tooth wheels so the product of (wheel/pinion) is exactly R */
+function divs(N){const a=[];for(let i=1;i*i<=N;i++)if(N%i===0){a.push(i);if(i*i!==N)a.push(N/i)}return a.sort((x,y)=>x-y)}
+function solve(R,n,p,b){
+  if(n===1)return[R*p];
+  const N=R*p**n,L=Math.log(R),c=n===2?[1,-1]:[1,0,-1],tg=c.map(ci=>L/n*(1+.6*b*ci));
+  const cost=ws=>ws.reduce((s,w,i)=>s+(Math.log(w/p)-tg[i])**2+(w>200?(w-200)/40:0),0)+Math.max(0,36-ws[ws.length-1])**2/60;
+  const D=divs(N);let best=null,bc=Infinity;
+  if(n===2){for(const d of D){const e=N/d;if(d<=p||e<=p)continue;const x=cost([d,e]);if(x<bc){bc=x;best=[d,e]}}}
+  else for(const d of D){if(d<=p)continue;const r=N/d;for(const e of D){if(e<=p||r%e)continue;const f=r/e;if(f<=p)continue;const x=cost([d,e,f]);if(x<bc){bc=x;best=[d,e,f]}}}
+  return best||[R*p**(n-1)].concat(Array(n-1).fill(p));
+}
+
+/* train model: arbors (axles) carrying gears; each gear lies on a layer (plane) */
+let A=[],G=[],S,M,H,mp,swG;
+function build(){
+  A=[];G=[];let stage=0;
+  const arb=(id,name,kind,mat)=>{const a={id,name,kind,mat,gears:[]};A.push(a);return a};
+  const gear=(a,n,role,drv,plane)=>{const g={id:G.length,a,n,role,drv,plane,r:n/2,ro:n/2+1,mat:role==='idler'?'idl':role==='motor'?'mot':a.mat};a.gears.push(g);G.push(g);return g};
+  const mo=arb('Mo','Motor','motor','mot');S=arb('S','Seconds','dial','sec');
+  mp=gear(mo,12,'motor',null,0);swG=gear(S,cfg.sw,'dial',mp,0);S.dial=swG;S.unit=60;S.tag='sec';mo.tag='motor';
+  stage=1;
+  const section=(from,c,R,id,name,mat,unit,pre)=>{
+    const ws=solve(R,c.n,c.p,c.b);let cur=from;
+    for(let i=0;i<c.n;i++){const pl=stage%3;stage++;const last=i===c.n-1;
+      let prev=gear(cur,c.p,'pinion',null,pl);
+      if(last)for(let k=0;k<c.i;k++){const ia=arb(pre+'i'+(k+1),pre+' idler '+(k+1),'idler','idl');ia.tag='i'+(k+1);prev=gear(ia,c.t,'idler',prev,pl)}
+      const na=last?arb(id,name,'dial',mat):arb(pre+(i+1),pre+(i+1),'mid','mid');
+      const w=gear(na,ws[i],last?'dial':'wheel',prev,pl);
+      if(last){na.dial=w;na.unit=unit;na.tag=unit===60?'min':'hr'}else na.tag=pre+(i+1);
+      cur=na}
+    return{arbor:cur,ws}};
+  const ra=section(S,cfg.A,60,'M','Minutes','min',60,'A');M=ra.arbor;
+  const rb=section(M,cfg.B,12,'H','Hours','hr',12,'B');H=rb.arbor;
+  const prod=(ws,p)=>ws.reduce((x,w)=>x*w,1)/p**ws.length;
+  st.ratioA=prod(ra.ws,cfg.A.p);st.ratioB=prod(rb.ws,cfg.B.p);
+  // speeds (rad/s), sign = direction (+ clockwise from the front)
+  S.w=TAU/60;mo.w=-S.w*swG.n/mp.n;
+  G.forEach(g=>{if(g.drv&&g!==swG)g.a.w=-g.drv.a.w*g.drv.n/g.n});
+  A.forEach(a=>{a.dir=Math.sign(a.w);const pl=a.gears.map(g=>g.plane);a.lo=Math.min(...pl);a.hi=Math.max(...pl)});
+}
+
+/* greedy placement: each new axle sits at the meshing distance from its partner, at the angle with no clashes and the most compact shape */
+const partners=(a,b)=>a.drv===b||b.drv===a;
+function placeAll(asp){
+  const order=[S,...A.filter(a=>a!==S)],done=[];S.x=0;S.y=0;done.push(S);
+  for(const X of order.slice(1)){
+    let gx=null,gy=null;
+    for(const g of X.gears)for(const Y of done)for(const h of Y.gears)if(partners(g,h)&&!gx){gx=g;gy=h}
+    const Y=gy.a,d=gx.r+gy.r;let best=null;
+    for(let s=0;s<72;s++){const a=s*5*D2R,x=Y.x+d*Math.sin(a),y=Y.y-d*Math.cos(a);
+      let hard=0,soft=0,dov=0,x0=x,x1=x,y0=y,y1=y;
+      for(const Z of done){const dist=Math.hypot(x-Z.x,y-Z.y);
+        for(const h of Z.gears){
+          if(h.plane>=X.lo&&h.plane<=X.hi)hard+=Math.max(0,h.ro+.6-dist);
+          x0=Math.min(x0,Z.x-h.ro);x1=Math.max(x1,Z.x+h.ro);y0=Math.min(y0,Z.y-h.ro);y1=Math.max(y1,Z.y+h.ro)}
+        for(const g of X.gears){
+          if(g.plane>=Z.lo&&g.plane<=Z.hi)hard+=Math.max(0,g.ro+.6-dist);
+          for(const h of Z.gears){if(partners(g,h))continue;const gd=g.role==='dial'?g.ro+3:g.ro,hd=h.role==='dial'?h.ro+3:h.ro,ov=gd+hd+.4-dist;if(ov>0){
+            if(g.plane===h.plane&&g.ro+h.ro+.4>dist)hard+=g.ro+h.ro+.4-dist;
+            if(g.role==='dial'&&h.role==='dial')dov+=ov;else soft+=ov*(g.role==='dial'||h.role==='dial'?2:1)}}}}
+      for(const g of X.gears){x0=Math.min(x0,x-g.ro);x1=Math.max(x1,x+g.ro);y0=Math.min(y0,y-g.ro);y1=Math.max(y1,y+g.ro)}
+      const w=x1-x0,h=y1-y0,score=hard*1e3+dov*40+soft*8+Math.sqrt(w*h)*(1+.7*Math.abs(Math.log(w/h/asp)));
+      if(!best||score<best.s)best={s:score,x,y}}
+    X.x=best.x;X.y=best.y;X.phiFrom=null;done.push(X)}
+  // mesh direction for each driven gear, clashes, marker direction
+  G.forEach(g=>{if(g.drv){const p=g.drv.a;g.phi=Math.atan2(g.a.x-p.x,-(g.a.y-p.y))}});
+  st.clash=[];
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const P=A[i],Q=A[j],dist=Math.hypot(P.x-Q.x,P.y-Q.y);
+    for(const g of P.gears)for(const h of Q.gears)if(!partners(g,h)&&g.plane===h.plane&&g.ro+h.ro>dist+.05)st.clash.push(`${P.name} and ${Q.name} gears overlap on layer ${g.plane+1}`);
+    for(const g of P.gears)if(g.plane>=Q.lo&&g.plane<=Q.hi&&g.ro>dist+.05)st.clash.push(`${Q.name} axle passes through a ${P.name} gear`);
+    for(const h of Q.gears)if(h.plane>=P.lo&&h.plane<=P.hi&&h.ro>dist+.05)st.clash.push(`${P.name} axle passes through a ${Q.name} gear`)}
+  st.clash=[...new Set(st.clash)];
+  [S,M,H].forEach(D=>{const R=D.dial.ro+2.4;let bp=0,bv=-Infinity;
+    for(let s=0;s<36;s++){const a=s*10*D2R,px=D.x+R*Math.sin(a),py=D.y-R*Math.cos(a);let c=Infinity;
+      for(const Z of A){if(Z===D)continue;for(const h of Z.gears)c=Math.min(c,Math.hypot(px-Z.x,py-Z.y)-h.ro)}
+      c=Math.min(c,8)+(s===0?.3:0);if(c>bv){bv=c;bp=a}}D.psi=bp});
+}
+
+/* drawing */
+function gearPath(n,holes){
+  const R=n/2,Ra=R+1,Rr=R-1.25,p=TAU/n,P=(r,a)=>(r*Math.sin(a)).toFixed(3)+' '+(-r*Math.cos(a)).toFixed(3);
+  let d='M'+P(Rr,-.30*p);
+  for(let k=0;k<n;k++){const c=k*p;d+='L'+P(R-.6,c-.27*p)+'L'+P(R,c-.225*p)+'L'+P(Ra,c-.13*p)+'A'+Ra+' '+Ra+' 0 0 1 '+P(Ra,c+.13*p)+'L'+P(R,c+.225*p)+'L'+P(R-.6,c+.27*p)+'L'+P(Rr,c+.30*p)+'A'+Rr+' '+Rr+' 0 0 1 '+P(Rr,c+p-.30*p)}
+  d+='Z'+circ(0,0,.5);
+  if(holes){const[hub,inner]=holes;if(inner-hub>2.4){const hr=(inner-hub)/2*.8,mid=(inner+hub)/2,cnt=Math.min(6,Math.floor(TAU*mid/(hr*2.7)));if(cnt>=3)for(let i=0;i<cnt;i++){const a=i*TAU/cnt+.3;d+=circ(mid*Math.sin(a),-mid*Math.cos(a),hr)}}}
+  return d}
+const circ=(x,y,r)=>`M${(x+r).toFixed(3)} ${y.toFixed(3)}A${r} ${r} 0 1 0 ${(x-r).toFixed(3)} ${y.toFixed(3)}A${r} ${r} 0 1 0 ${(x+r).toFixed(3)} ${y.toFixed(3)}Z`;
+function draw(){
+  gearLayer.textContent='';over.textContent='';
+  [...G].sort((a,b)=>a.plane-b.plane||b.n-a.n).forEach(g=>{
+    g.el=el('g',{},gearLayer);const isDial=g.role==='dial';
+    if(isDial){g.fsU=Math.max(.9,TAU*(g.r-3.25)/12*.34);g.rl=g.r-2.35-g.fsU*.75}
+    const hub=Math.max(2,g.r*.2),inner=isDial?g.rl-g.fsU*.95-.6:g.r-2.6;
+    const coversDial=!isDial&&[S,M,H].some(D=>D!==g.a&&D.dial.plane<g.plane&&Math.hypot(D.x-g.a.x,D.y-g.a.y)<D.dial.ro+g.ro);
+    if(coversDial)g.el.setAttribute('opacity',.72);
+    el('path',{d:gearPath(g.n,g.n>=24?[hub,inner]:null),fill:`url(#g_${g.mat}_${g.plane})`,'fill-rule':'evenodd',stroke:'rgba(0,0,0,.55)','stroke-width':1,'vector-effect':'non-scaling-stroke'},g.el);
+    if(isDial){const D=g.a,ring=el('g',{},g.el);g.ring=ring;const ink=MAT[g.mat][3];
+      el('circle',{r:g.rl,fill:'none',stroke:'rgba(0,0,0,.16)','stroke-width':g.fsU*1.7},ring);
+      const step=TAU/D.unit,r1=g.rl+g.fsU*.85,r2=g.r-1.5;let td='';
+      for(let k=0;k<D.unit;k++){const major=D.unit===12||k%5===0,a=-D.dir*k*step,ri=major?r1:r1+(r2-r1)*.5;td+=`M${(ri*Math.sin(a)).toFixed(3)} ${(-ri*Math.cos(a)).toFixed(3)}L${(r2*Math.sin(a)).toFixed(3)} ${(-r2*Math.cos(a)).toFixed(3)}`}
+      el('path',{d:td,stroke:ink,'stroke-opacity':.7,fill:'none','stroke-width':1,'vector-effect':'non-scaling-stroke'},ring)}});
+  A.forEach(a=>{a.jewel=el('circle',{fill:a.kind==='dial'?'#c81e45':'#9c1a3a',stroke:'#2a0410','stroke-width':1},over);
+    a.tagEl=el('text',{'text-anchor':'middle','font-size':12,'font-weight':600,'font-family':'Archivo,sans-serif',fill:'#0b101b','paint-order':'stroke',stroke:a.kind==='motor'?'#c9d0dc':MAT[a.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);a.tagEl.textContent=a.tag});
+  [S,M,H].forEach(D=>{D.marker=el('path',{fill:'#e0284f',stroke:'#0b101b','stroke-width':1.5},over);D.labels=[]});
+}
+function makeLabels(D){D.labels.forEach(t=>t.remove());D.labels=[];const per=D.unit/12*D.show,g=D.dial;
+  for(let v=0;v<D.unit;v+=per){const t=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-weight':600,'font-family':'Archivo,sans-serif','paint-order':'stroke',stroke:MAT[g.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);t.textContent=D.unit===12?(v||12):v;t._v=v;D.labels.push(t)}}
+const lay={k:1,ox:0,oy:0};
+function fit(){
+  const W=fig.clientWidth,Hh=fig.clientHeight;if(!W||!Hh)return;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  A.forEach(a=>a.gears.forEach(g=>{const r=g.role==='dial'?g.ro+4:g.ro;x0=Math.min(x0,a.x-r);x1=Math.max(x1,a.x+r);y0=Math.min(y0,a.y-r);y1=Math.max(y1,a.y+r)}));
+  const k=Math.min((W-24)/(x1-x0),(Hh-24)/(y1-y0));lay.k=k;lay.ox=W/2-(x0+x1)/2*k;lay.oy=Hh/2-(y0+y1)/2*k;
+  A.forEach(a=>{a.px=lay.ox+a.x*k;a.py=lay.oy+a.y*k;const jr=a.kind==='dial'?Math.max(4,Math.min(8,.8*k)):Math.max(2.5,Math.min(5,.5*k));
+    a.jewel.setAttribute('cx',a.px);a.jewel.setAttribute('cy',a.py);a.jewel.setAttribute('r',jr);
+    a.tagEl.setAttribute('x',a.px);a.tagEl.setAttribute('y',a.py+jr+12);
+    const big=Math.max(...a.gears.map(g=>g.r))*k;a.tagEl.style.display=big>22?'':'none'});
+  [S,M,H].forEach(D=>{const g=D.dial;g.fsPx=Math.min(18,Math.max(10,g.fsU*k));const show=TAU*g.rl*k/(12*g.fsPx*1.7)>=1?1:3;
+    if(show!==D.show||!D.labels.length){D.show=show;makeLabels(D)}
+    const mt=D.psi,ro=(g.ro+.3)*k,ri=ro+Math.max(10,2*k),w=Math.max(6,k);
+    const tx=D.px+ro*Math.sin(mt),ty=D.py-ro*Math.cos(mt),cx=D.px+ri*Math.sin(mt),cy=D.py-ri*Math.cos(mt),nx=Math.cos(mt)*w,ny=Math.sin(mt)*w;
+    D.marker.setAttribute('d',`M${tx} ${ty}L${cx+nx} ${cy+ny}L${cx-nx} ${cy-ny}Z`)});
+}
+
+/* motion */
+function mesh(thA,phi,nA,nB){return phi+Math.PI-Math.PI/nB+(phi-thA)*nA/nB}
+const mod=(a,n)=>((a%n)+n)%n;
+function angles(t){
+  S.th=TAU*t/60;swG.th=S.th;
+  const phi=swG.phi;mp.th=phi-(swG.th-phi-Math.PI+Math.PI/swG.n)*swG.n/mp.n;mp.a.th=mp.th;
+  G.forEach(g=>{if(g===mp||g===swG)return;if(g.drv){g.th=mesh(g.drv.th,g.phi,g.drv.n,g.n);g.a.th=g.th}else g.th=g.a.th});
+}
+function sync(){angles(st.t);S.off=0;
+  M.off=M.th-M.dir*(TAU/60)*mod(st.t/60,60);H.off=H.th-H.dir*(TAU/12)*mod(st.t/3600,12);st.sync=st.ver}
+const pad2=n=>String(n).padStart(2,'0');
+const fmtClock=s=>{s=mod(Math.floor(s),43200);const h=Math.floor(s/3600);return(h||12)+':'+pad2(Math.floor(s/60)%60)+':'+pad2(s%60)};
+const gtE=$('gt'),rtE=$('rt');
+function frame(t){
+  if(st.sync!==st.ver)sync();
+  angles(t);const k=lay.k,read={};
+  G.forEach(g=>g.el.setAttribute('transform',`translate(${(lay.ox+g.a.x*k).toFixed(2)} ${(lay.oy+g.a.y*k).toFixed(2)}) scale(${k.toFixed(4)}) rotate(${(g.th/D2R).toFixed(3)})`));
+  [S,M,H].forEach(D=>{const g=D.dial,step=TAU/D.unit,val=mod(D.dir*(D.th-D.off)/step,D.unit);read[D.tag]=val;
+    g.ring.setAttribute('transform',`rotate(${((D.psi-D.off)/D2R).toFixed(3)})`);
+    const rp=g.rl*k;
+    D.labels.forEach(lb=>{const ang=D.psi-D.dir*lb._v*step+D.th-D.off;lb.setAttribute('x',(D.px+rp*Math.sin(ang)).toFixed(1));lb.setAttribute('y',(D.py-rp*Math.cos(ang)).toFixed(1));
+      const on=Math.abs(mod(val-lb._v+D.unit/2,D.unit)-D.unit/2)<D.unit/12*D.show/2;
+      lb.setAttribute('font-size',(on?g.fsPx*1.12:g.fsPx).toFixed(1));lb.setAttribute('fill',on?'#8c0f2b':MAT[g.mat][3])})});
+  gtE.textContent=fmtClock(Math.floor(read.hr)*3600+Math.floor(read.min)*60+Math.floor(read.sec));
+  rtE.textContent=fmtClock(t);
+}
+
+/* side view, facts, parts */
+const fmtDur=s=>s<90?(+s.toFixed(s<10?2:1))+' s':s<5400?(+(s/60).toFixed(1))+' min':(+(s/3600).toFixed(1))+' h';
+const mm=v=>(+v.toFixed(2))+' mm';
+const roleName=g=>({motor:'motor pinion',pinion:'pinion',wheel:'wheel',idler:'idler',dial:g.a.kind==='dial'?(g.a.name.toLowerCase()+' wheel'):'wheel'})[g.role];
+function renderSide(){
+  const W=side.parentNode.clientWidth||800,Hs=250,m=cfg.mod;let xs=[0];
+  for(let i=1;i<A.length;i++){const P=A[i-1],Q=A[i];let d=0;for(const g of P.gears)for(const h of Q.gears)if(partners(g,h))d=g.r+h.r;xs.push(xs[i-1]+d)}
+  const lft=A[0].gears[0].r,rgt=Math.max(...A[A.length-1].gears.map(g=>g.r));
+  const span=xs[xs.length-1]+lft+rgt,sc=Math.max(2.4,(W-72)/span),Ws=Math.max(W,span*sc+72);
+  side.setAttribute('width',Ws);side.setAttribute('viewBox',`0 0 ${Ws} ${Hs}`);side.textContent='';
+  const X=i=>48+(xs[i]+lft)*sc,bot=200,top=30,ly=p=>bot-38-p*50;
+  el('rect',{x:8,y:bot,width:Ws-16,height:8,rx:2,fill:'#2a3550'},side);el('rect',{x:8,y:top-8,width:Ws-16,height:8,rx:2,fill:'#2a3550'},side);
+  const tx=(x,y,s,a={})=>{const t=el('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,'font-family':'Archivo,sans-serif',fill:'#9aa6bb'},a),side);t.textContent=s;return t};
+  tx(Ws-14,bot+22,'back plate',{'text-anchor':'end'});tx(Ws-14,top-14,'front plate',{'text-anchor':'end'});
+  A.forEach((a,i)=>{const x=X(i),y1=ly(a.hi)-14,y2=a.kind==='mid'||a.kind==='dial'||a.kind==='motor'?bot:ly(a.lo)+14;
+    el('line',{x1:x,x2:x,y1:a.kind==='dial'?top:y1,y2,stroke:'#c9d0dc','stroke-width':2},side);
+    a.gears.forEach(g=>{const w=g.n*sc,y=ly(g.plane),c=MAT[g.mat][0];
+      el('rect',{x:x-w/2,y:y-5,width:w,height:10,rx:2,fill:c,'fill-opacity':g.role==='pinion'||g.role==='motor'?.95:.85,stroke:'#0b101b'},side);
+      tx(x,y-10,g.n,{fill:'#e9edf5','font-weight':600,'paint-order':'stroke',stroke:'#0e1524','stroke-width':4})});
+    tx(x,bot+22,a.tag,{fill:'#e9edf5'})});
+  [0,1,2].forEach(p=>tx(14,ly(p)+4,'L'+(p+1),{'text-anchor':'start'}));
+}
+function renderInfo(){
+  const m=cfg.mod,warn=[];
+  if(st.clash.length)warn.push('Clash: '+st.clash.slice(0,3).join('; ')+'. Try another split, pinion size or idler.');
+  const huge=G.filter(g=>g.n>200);if(huge.length)warn.push(`A ${huge[0].n}-tooth wheel is very large (Ø${mm(huge[0].n*m)}). Add a step.`);
+  $('warn').textContent=warn.join(' ');
+  const dirTxt=a=>a.dir>0?'clockwise':'anticlockwise';
+  const rows=[['Motor speed',(+(cfg.sw/12).toFixed(2))+' rpm'],['Gears · axles',G.length+' · '+A.length],['Widest gear',mm(Math.max(...G.map(g=>g.n+2))*m)],['Minutes dial turns',dirTxt(M)],['Hours dial turns',dirTxt(H)]];
+  $('facts').innerHTML=rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')+([M,H].some(a=>a.dir<0)?'<p class="note">An anticlockwise dial has its numbers running the other way round. Add or remove one idler in that section to flip it.</p>':'');
+  const ok=st.ratioA===60&&st.ratioB===12;$('ratio').textContent=ok?'60:1 · 12:1 exact':'check ratios';
+  $('partsNote').textContent=`At module ${m} mm. Pitch diameter is where gears touch; outside diameter is tip to tip. Layer 1 is nearest the back plate.`;
+  const head='<tr><th>Gear</th><th>Axle</th><th>Teeth</th><th>Pitch Ø</th><th>Outside Ø</th><th>Layer</th><th>One turn</th><th>Turns</th></tr>';
+  st.csv=[['gear','axle','teeth','pitch_diameter_mm','outside_diameter_mm','layer','seconds_per_turn','direction']];
+  $('parts').innerHTML=head+G.map(g=>{const per=TAU/Math.abs(g.a.w);st.csv.push([roleName(g),g.a.name,g.n,+(g.n*m).toFixed(2),+((g.n+2)*m).toFixed(2),g.plane+1,+per.toFixed(3),dirTxt(g.a)]);
+    return `<tr><td style="--c:${MAT[g.mat][0]}"><i></i>${roleName(g)}</td><td>${g.a.name}</td><td>${g.n}</td><td>${mm(g.n*m)}</td><td>${mm((g.n+2)*m)}</td><td>${g.plane+1}</td><td>${fmtDur(per)}</td><td>${g.a.dir>0?'↻':'↺'}</td></tr>`}).join('');
+  $('dist').innerHTML='<tr><th>Axle pair</th><th></th><th>Centre distance</th></tr>'+G.filter(g=>g.drv).map(g=>`<tr><td>${g.drv.a.name}</td><td>${g.a.name}</td><td>${mm((g.drv.n+g.n)/2*m)}</td></tr>`).join('');
+}
+$('copy').addEventListener('click',async()=>{const txt=st.csv.map(r=>r.join(',')).join('\n');try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy blocked here; select the table instead'}setTimeout(()=>$('copied').textContent='',2500)});
+
+const bucketOf=()=>{const r=fig.clientWidth/Math.max(1,fig.clientHeight);return r>1.2?1.5:r<.8?.65:1};
+function layoutAll(){st.bucket=bucketOf();placeAll(st.bucket);draw();fit();renderSide();renderInfo();st.ver++}
+function rebuild(){Object.values(inputs).forEach(o=>{});['A','B'].forEach(s=>inputs[s+'.b'].d.classList.toggle('off',cfg[s].n===1));['A','B'].forEach(s=>inputs[s+'.t'].d.classList.toggle('off',cfg[s].i===0));build();layoutAll()}
+rebuild();
+const ro=new ResizeObserver(()=>{if(bucketOf()!==st.bucket)layoutAll();else{fit();renderSide()}});ro.observe(fig);
+let last=performance.now();
+function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;st.t+=dt*st.speed;frame(st.t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+<a href="../../" target="_top" style="position:fixed;left:12px;bottom:12px;font:600 14px Archivo,sans-serif;background:#F2B90C;color:#191714;padding:9px 13px;border-radius:4px;text-decoration:none;z-index:9">Back to the board</a>

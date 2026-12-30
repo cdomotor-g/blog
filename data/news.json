@@ -6,7 +6,7 @@
  {"date":"2026-12-29","text":"The University and the Library opened","project":"game1","img":"university"},
  {"date":"2026-12-29","text":"The Ash Drake moved in","project":"game1","img":"drake"},
  {"date":"2026-12-29","text":"Draw your own shapes in the ring-jet simulator","project":"ring-jet","img":"ringjet"},
- {"date":"2026-12-28","text":"The Pi receiver shows each burst's journey","project":"pi-receiver","img":"pi"},
+ {"date":"2026-12-28","text":"The Pi receiver shows each burst's journey to Flood-Net","project":"pi-receiver","img":"pi"},
  {"date":"2026-12-22","text":"Flood radios update without holding a button down","project":"flood-radio","img":"radio"},
  {"date":"2026-12-09","text":"The gear clock started ticking","project":"gear-clock","img":"clock"}
 ]

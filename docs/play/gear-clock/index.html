@@ -1,18 +1,21 @@
+<!doctype html>
+<html lang="en-AU"><head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Gear Clock</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<style>@font-face{font-family:Archivo;src:url(../../assets/fonts/archivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
+<style>@font-face{font-family:Geist;src:url(../../assets/fonts/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 /* VOICE everyday, a toy to think and build with
    IDEA an open skeleton movement: every wheel, pinion and idler visible on a grained plate, ruby markers
    PICTURE the live gear train, solved to exact 60:1 and 12:1, with the three dials read at their markers
    COLOUR night plate #0d1320, ink #e9edf5, blued steel seconds, brass minutes, copper hours, nickel and violet for the train
-   TYPE Archivo 800 display + Archivo text
+   TYPE Geist 800 display + Geist text
    LAYOUT laptop: gears left (sticky), controls right, side view and parts list full width below; phone: title, gears sticky, controls */
-:root{color-scheme:dark;--bg:#0b101b;--plate:#111a2c;--ink:#e9edf5;--mute:#9aa6bb;--line:#24304a;--steel:#5b86e5;--brass:#d6a84e;--copper:#c8774f;--nickel:#9aa6b8;--violet:#8f7bd6;--ruby:#e0284f}
+:root{color-scheme:dark;--bg:#000;--plate:#0b110e;--ink:#fff;--mute:#A3ADA8;--line:#26302a;--steel:#5b86e5;--brass:#d6a84e;--copper:#c8774f;--nickel:#9aa6b8;--violet:#8f7bd6;--ruby:#e0284f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
 .band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1320px;margin:0 auto}
 .top{padding-block:24px 16px}
@@ -32,21 +35,21 @@ h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spac
 .box h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .box h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .box h2 span{margin-left:auto;font-weight:400;color:var(--mute);font-size:14px}
-.seg{display:flex;background:#0b101b;border:1px solid var(--line);border-radius:10px;padding:3px;flex:1 1 200px}
-.seg button{flex:1;font:600 15px Archivo,sans-serif;color:var(--mute);background:none;border:0;border-radius:8px;padding:8px;min-height:44px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:#0b101b}
+.seg{display:flex;background:#050807;border:1px solid var(--line);border-radius:10px;padding:3px;flex:1 1 200px}
+.seg button{flex:1;font:600 15px Geist,sans-serif;color:var(--mute);background:none;border:0;border-radius:8px;padding:8px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#050807}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{font:600 15px Archivo,sans-serif;color:var(--ink);background:#1b2640;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
+.btn{font:600 15px Geist,sans-serif;color:var(--ink);background:#1b2640;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
 .btn:hover,.seg button:hover{filter:brightness(1.2)}
-select{font:16px Archivo,sans-serif;color:var(--ink);background:#0b101b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+select{font:16px Geist,sans-serif;color:var(--ink);background:#050807;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
 .ctl{margin-top:6px}
 .ctl label{display:flex;align-items:center;gap:8px;font-size:15px}
 .ctl output{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl.off{opacity:.4}
 input[type=range]{width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--c:var(--ink)}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#26324c var(--p,50%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#26324c var(--p,50%))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#24332a var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p,50%),#24332a var(--p,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:5px solid var(--c)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:5px solid var(--c)}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
@@ -59,7 +62,7 @@ dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .sec{padding-block:36px 8px}
 .sec h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.01em;margin:0 0 4px}
 .sec p{color:var(--mute);margin:0 0 14px;max-width:72ch}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0e1524}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0a100d}
 #side{display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
@@ -270,11 +273,11 @@ function draw(){
       for(let k=0;k<D.unit;k++){const major=D.unit===12||k%5===0,a=-D.dir*k*step,ri=major?r1:r1+(r2-r1)*.5;td+=`M${(ri*Math.sin(a)).toFixed(3)} ${(-ri*Math.cos(a)).toFixed(3)}L${(r2*Math.sin(a)).toFixed(3)} ${(-r2*Math.cos(a)).toFixed(3)}`}
       el('path',{d:td,stroke:ink,'stroke-opacity':.7,fill:'none','stroke-width':1,'vector-effect':'non-scaling-stroke'},ring)}});
   A.forEach(a=>{a.jewel=el('circle',{fill:a.kind==='dial'?'#c81e45':'#9c1a3a',stroke:'#2a0410','stroke-width':1},over);
-    a.tagEl=el('text',{'text-anchor':'middle','font-size':12,'font-weight':600,'font-family':'Archivo,sans-serif',fill:'#0b101b','paint-order':'stroke',stroke:a.kind==='motor'?'#c9d0dc':MAT[a.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);a.tagEl.textContent=a.tag});
-  [S,M,H].forEach(D=>{D.marker=el('path',{fill:'#e0284f',stroke:'#0b101b','stroke-width':1.5},over);D.labels=[]});
+    a.tagEl=el('text',{'text-anchor':'middle','font-size':12,'font-weight':600,'font-family':'Geist,sans-serif',fill:'#050807','paint-order':'stroke',stroke:a.kind==='motor'?'#c9d0dc':MAT[a.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);a.tagEl.textContent=a.tag});
+  [S,M,H].forEach(D=>{D.marker=el('path',{fill:'#e0284f',stroke:'#050807','stroke-width':1.5},over);D.labels=[]});
 }
 function makeLabels(D){D.labels.forEach(t=>t.remove());D.labels=[];const per=D.unit/12*D.show,g=D.dial;
-  for(let v=0;v<D.unit;v+=per){const t=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-weight':600,'font-family':'Archivo,sans-serif','paint-order':'stroke',stroke:MAT[g.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);t.textContent=D.unit===12?(v||12):v;t._v=v;D.labels.push(t)}}
+  for(let v=0;v<D.unit;v+=per){const t=el('text',{'text-anchor':'middle','dominant-baseline':'central','font-weight':600,'font-family':'Geist,sans-serif','paint-order':'stroke',stroke:MAT[g.mat][1],'stroke-width':3,'stroke-linejoin':'round'},over);t.textContent=D.unit===12?(v||12):v;t._v=v;D.labels.push(t)}}
 const lay={k:1,ox:0,oy:0};
 function fit(){
   const W=fig.clientWidth,Hh=fig.clientHeight;if(!W||!Hh)return;
@@ -330,14 +333,14 @@ function renderSide(){
   const span=xs[xs.length-1]+lft+rgt,sc=Math.max(2.4,(W-72)/span),Ws=Math.max(W,span*sc+72);
   side.setAttribute('width',Ws);side.setAttribute('viewBox',`0 0 ${Ws} ${Hs}`);side.textContent='';
   const X=i=>48+(xs[i]+lft)*sc,bot=200,top=30,ly=p=>bot-38-p*50;
-  el('rect',{x:8,y:bot,width:Ws-16,height:8,rx:2,fill:'#2a3550'},side);el('rect',{x:8,y:top-8,width:Ws-16,height:8,rx:2,fill:'#2a3550'},side);
-  const tx=(x,y,s,a={})=>{const t=el('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,'font-family':'Archivo,sans-serif',fill:'#9aa6bb'},a),side);t.textContent=s;return t};
+  el('rect',{x:8,y:bot,width:Ws-16,height:8,rx:2,fill:'#28382f'},side);el('rect',{x:8,y:top-8,width:Ws-16,height:8,rx:2,fill:'#28382f'},side);
+  const tx=(x,y,s,a={})=>{const t=el('text',Object.assign({x,y,'text-anchor':'middle','font-size':12,'font-family':'Geist,sans-serif',fill:'#9aa6bb'},a),side);t.textContent=s;return t};
   tx(Ws-14,bot+22,'back plate',{'text-anchor':'end'});tx(Ws-14,top-14,'front plate',{'text-anchor':'end'});
   A.forEach((a,i)=>{const x=X(i),y1=ly(a.hi)-14,y2=a.kind==='mid'||a.kind==='dial'||a.kind==='motor'?bot:ly(a.lo)+14;
     el('line',{x1:x,x2:x,y1:a.kind==='dial'?top:y1,y2,stroke:'#c9d0dc','stroke-width':2},side);
     a.gears.forEach(g=>{const w=g.n*sc,y=ly(g.plane),c=MAT[g.mat][0];
-      el('rect',{x:x-w/2,y:y-5,width:w,height:10,rx:2,fill:c,'fill-opacity':g.role==='pinion'||g.role==='motor'?.95:.85,stroke:'#0b101b'},side);
-      tx(x,y-10,g.n,{fill:'#e9edf5','font-weight':600,'paint-order':'stroke',stroke:'#0e1524','stroke-width':4})});
+      el('rect',{x:x-w/2,y:y-5,width:w,height:10,rx:2,fill:c,'fill-opacity':g.role==='pinion'||g.role==='motor'?.95:.85,stroke:'#050807'},side);
+      tx(x,y-10,g.n,{fill:'#e9edf5','font-weight':600,'paint-order':'stroke',stroke:'#0a100d','stroke-width':4})});
     tx(x,bot+22,a.tag,{fill:'#e9edf5'})});
   [0,1,2].forEach(p=>tx(14,ly(p)+4,'L'+(p+1),{'text-anchor':'start'}));
 }
@@ -369,4 +372,4 @@ function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;st.t+=dt*st.s
 requestAnimationFrame(loop);
 }
 </script>
-<a href="../../" target="_top" style="position:fixed;left:12px;bottom:12px;font:600 14px Archivo,sans-serif;background:#F2B90C;color:#191714;padding:9px 13px;border-radius:4px;text-decoration:none;z-index:9">Back to the board</a>
+<a href="../../" target="_top" style="position:fixed;left:12px;bottom:12px;font:600 14px Geist,sans-serif;background:#2BE874;color:#00210d;padding:13px 18px;border-radius:25px;text-decoration:none;z-index:9">Back to the bench</a>

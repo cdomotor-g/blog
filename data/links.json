@@ -1,0 +1,11 @@
+{
+ "circles": "linked",
+ "links": [
+  {"a": "flood-net", "b": "flood-radio", "draw": 1, "why": "The radio gets its station names from Flood-Net."},
+  {"a": "flood-net", "b": "pi-receiver", "draw": 1, "why": "The Pi sends every reading it hears to Flood-Net."},
+  {"a": "flood-radio", "b": "pi-receiver", "draw": 1, "why": "Plug the radio into the Pi, and the Pi reads what it hears."},
+  {"a": "station-planner", "b": "pi-receiver", "draw": 1, "why": "The planner can put a Pi receiver in your plan."},
+  {"a": "station-planner", "b": "flood-net", "draw": 1, "why": "The planner shows how readings travel to Flood-Net."},
+  {"a": "station-planner", "b": "flood-radio", "draw": 0, "why": "The planner lists the radio as one way to listen."}
+ ]
+}

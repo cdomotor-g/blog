@@ -34,7 +34,7 @@ let live=null;function morph(to,sec=2.8){return new Promise(y=>{if(still||to===c
 const snap=()=>{if(live){cur=live.to;live=null;paint()}};
 // ---- where it sits: tucks down behind the edge, or goes, rather than cover a button
 const OWNPIC=$('.me');let away=!!OWNPIC;if(OWNPIC&&self.IntersectionObserver)new IntersectionObserver(e=>{away=e[e.length-1].isIntersecting;sit()},{threshold:.18}).observe(OWNPIC);
-const KEEP='main .go,main .pill,main .link,.chips button,.lab span,.steps,footer a',WORDS='main h2,main h3,main a,.gi,main .note,.facts b';
+const KEEP='.nd span,.nd b,main .go,main .pill,main .link,.chips button,.lab span,.steps,footer a',WORDS='main h2,main h3,main a,.gi,main .note,.facts b';
 // three corners: bottom left, bottom right, under the menu on the right. It stays put while its corner is clear
 let at=0;const pad=()=>innerWidth<760?14:26,corner=k=>{const g=pad(),W=document.documentElement.clientWidth,H=innerHeight,s=S;return[[g,H-s-g-2],[W-s-g,H-s-g-2],[W-s-g,70]][k]};
 function pick(){const see=r=>r.width&&r.bottom>0&&r.top<innerHeight,R=[...document.querySelectorAll(KEEP)].map(e=>e.getBoundingClientRect()).filter(see),T=[];

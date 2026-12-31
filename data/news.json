@@ -1,4 +1,8 @@
 [
+ {"date": "2026-12-31", "text": "The map shows what links to what", "to": "map/", "img": "flood-net"},
+ {"date": "2026-12-31", "text": "The Droggies moved in, smoke and all", "project": "droggies", "img": "droggies"},
+ {"date": "2026-12-31", "text": "Claude Meter joined, with a sample to play with", "project": "claude-meter", "img": "meter"},
+ {"date": "2026-12-31", "text": "A story book to read or print", "project": "game1", "img": "nobody"},
  {"date": "2026-12-31", "text": "The homeschool app joined the workbench", "project": "homeschool", "img": "homeschool"},
  {"date": "2026-12-30", "text": "24 medals to win in Game1", "project": "game1", "img": "medalstar"},
  {"date": "2026-12-30", "text": "Round nozzles tested on the ring-jet, in the computer", "project": "ring-jet", "img": "ringjet"},

@@ -1,0 +1,12 @@
+{
+ "note": "Where each project sits on the map page, in percent across and down. wide: computers. tall: phones.",
+ "wide": {"droggies": [32, 22], "flood-net": [50, 26], "flood-radio": [76, 22], "pi-receiver": [72, 60], "station-planner": [49, 84],
+  "game1": [11, 28], "homeschool": [11, 74], "ring-jet": [30, 72], "gear-clock": [92, 76], "claude-meter": [92, 34]},
+ "tall": {"droggies": [21, 9], "flood-net": [22, 30], "flood-radio": [79, 20], "pi-receiver": [74, 45], "station-planner": [24, 53],
+  "game1": [24, 73], "homeschool": [76, 73], "ring-jet": [19, 92], "gear-clock": [50, 92], "claude-meter": [81, 92]},
+ "groups": [
+  {"name": "Listening for floods", "of": ["flood-net", "flood-radio", "pi-receiver", "station-planner", "droggies"]},
+  {"name": "Playing and learning", "of": ["game1", "homeschool"]},
+  {"name": "On their own", "of": ["ring-jet", "gear-clock", "claude-meter"]}
+ ]
+}

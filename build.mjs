@@ -1,16 +1,18 @@
 // Builds the whole site into docs/. Run: node build.mjs
 // Everything you would edit lives in data/*.json and posts/*.md. No installs needed.
 // DRAFTS=/some/folder node build.mjs OUT=... previews posts that are not in the repo yet.
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 const OUT=process.env.OUT||'docs',J=f=>JSON.parse(fs.readFileSync('data/'+f+'.json','utf8'));
-const S=J('site'),P=J('projects'),G=J('gallery'),N=J('news'),A=J('about'),L=J('links');
+const S=J('site'),P=J('projects'),G=J('gallery'),N=J('news'),A=J('about'),L=J('links'),MP=J('map');
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'’');
 const day=d=>{const[y,m,x]=d.split('-');return +x+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]};
+// a short tag on the end of each script and style address, so browsers fetch a new one only when it changed
+const tag={},v=f=>tag[f]??=f+'?v='+createHash('md5').update(fs.readFileSync('src/'+f.replace(/^(?=sky\.js)/,'js/'))).digest('hex').slice(0,6);
 const by=Object.fromEntries(P.map(p=>[p.slug,p]));
 const dims={};const size=f=>{const n=fs.statSync('src/print/'+f).size;return n>1e6?(n/1e6).toFixed(n>1e7?0:1)+' MB':Math.round(n/1e3)+' KB'};
 const mm=f=>{const b=fs.readFileSync('src/print/'+f),n=b.readUInt32LE(80),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let v=0;v<3;v++)for(let a=0;a<3;a++){const x=b.readFloatLE(84+i*50+12+v*12+a*4);if(x<lo[a])lo[a]=x;if(x>hi[a])hi[a]=x}return hi.map((h,a)=>Math.round(h-lo[a]))};
 
-const NAV=[['gallery/','Gallery','gallery'],['whats-new/','What’s new','news'],['blog/','Blog','blog'],['about/','About','about']];
+const NAV=[['map/','Map','map'],['gallery/','Gallery','gallery'],['whats-new/','What’s new','news'],['blog/','Blog','blog'],['about/','About','about']];
 const write=(f,s)=>{const p=path.join(OUT,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s)};
 const ext=(R,u)=>/^https?:/.test(u)?`href="${u}" target="_blank" rel="noopener"`:`href="${R}${u}"`;
 const count=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][P.length]||P.length;
@@ -23,19 +25,19 @@ function page(file,{title,desc,cur='',cls='',body,abs=false,sky=false,own=sky?''
  write(file,`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${home?e(S.name):e(title)+' | '+e(S.name)}</title><meta name="description" content="${e(desc)}">
 <meta property="og:site_name" content="${e(S.name)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:image" content="${S.url}assets/share.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000">
-<link rel="icon" href="${R}assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${R}assets/icon-180.png"><link rel="alternate" type="application/rss+xml" title="${e(S.name)}" href="${R}feed.xml"><link rel="preload" href="${R}assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${R}assets/look.css"></head>
+<link rel="icon" href="${R}assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${R}assets/icon-180.png"><link rel="alternate" type="application/rss+xml" title="${e(S.name)}" href="${R}feed.xml"><link rel="preload" href="${R}assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${R}assets/${v('look.css')}"></head>
 <body class="${cls}"><canvas id="stars" aria-hidden="true"></canvas>
 <header class="top"><a class="brand" href="${R}"><i></i>${e(S.name)}</a><nav aria-label="Main">${links}</nav>${sky?ic.still:''}<button class="pill" id="mb" type="button">Menu</button></header>
 <div id="menu" inert><div class="r"><button class="pill" id="mx" type="button">Close</button></div><div class="cols"><div><h2>Pages</h2><a href="${R}"${home?' aria-current="page"':''}>Home</a>${links}</div><div><h2>Launch</h2>${P.map(p=>`<a ${ext(R,p.go)}>${e(p.name)}</a>`).join('')}</div></div></div>
 ${body(R)}
 <footer><div class="in"><div><a href="${R}">Home</a>${links.replace(/ aria-current="page"/,'')}</div><div><a href="https://github.com/${S.github}">Code on GitHub</a><a href="${R}feed.xml">Feed</a></div></div></footer>
-<script src="${R}assets/js/page.js"></script><script src="${R}assets/js/cannon.js" data-root="${R}" data-own="${own}"></script></body></html>`)}
+<script src="${R}assets/${v('js/page.js')}"></script><script src="${R}assets/${v('js/cannon.js')}" data-root="${R}" data-own="${own}"></script></body></html>`)}
 // a big picture of Cam at the top of a page; touch it and the cannon goes off. mouth: where the 1s and 0s leave it
 const cam=(R,n,w,h,mouth)=>`<button type="button" class="me ${n}" data-mouth="${mouth}" aria-label="Fire the cannon"><img src="${R}assets/av/${n}.webp" width="${w}" height="${h}" alt="A cartoon of Cam as ${n==='suit'?'a monkey in a suit, with a mug':n==='workshop'?'a monkey in a suit, on a cannon that fires code':'a grease monkey, on a cannon that fires code'}"></button>`;
 const pic=(R,n,alt='')=>`<img src="${R}assets/img/${n}.webp" alt="${e(alt)}" loading="lazy">`;
 // what the moving sky needs to know about each project
 const skyItem=(R,p)=>({id:p.slug,name:p.name,line:p.line,go:/^https?:/.test(p.go)?p.go:R+p.go,goLabel:p.goLabel,note:p.short||'',page:`${R}projects/${p.slug}/`});
-const sky=(R,o)=>`<script>window.SKY=${JSON.stringify({root:R,...o}).replace(/</g,'\\u003c')}</script><script src="${R}assets/js/sky.js" defer></script>`;
+const sky=(R,o)=>`<script>window.SKY=${JSON.stringify({root:R,...o}).replace(/</g,'\\u003c')}</script><script src="${R}assets/${v('js/sky.js')}" defer></script>`;
 const key='<p class="key"><span>Slow</span><i></i><span>Fast, 3 m/s</span></p>';
 
 // ---- posts: a tiny markdown reader (## heading, ![caption](picture), [link](url), **bold**)
@@ -44,7 +46,8 @@ const md=(s,R)=>s.trim().split(/\n\s*\n/).map(b=>{let m;if(m=b.match(/^## (.+)/)
 const dirs=['posts',process.env.DRAFTS].filter(d=>d&&fs.existsSync(d));
 const posts=dirs.flatMap(d=>fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>{const[,h,b]=fs.readFileSync(path.join(d,f),'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);const o=Object.fromEntries(h.split('\n').map(l=>[l.slice(0,l.indexOf(':')).trim(),l.slice(l.indexOf(':')+1).trim()]));return{...o,slug:f.replace(/\.md$/,''),text:b}})).sort((a,b)=>b.date.localeCompare(a.date));
 const card=(R,p)=>`<a class="p" href="${R}blog/${p.slug}/"><div class="ph">${pic(R,p.img)}</div><p><b>${e(p.title)}</b><span>${e(p.line)}</span></p></a>`;
-const news=(R,n)=>`<ul class="news">${N.slice(0,n).map(x=>`<li><a href="${R}projects/${x.project}/">${pic(R,x.img)}<b>${e(x.text)}</b><span class="date">${day(x.date)}</span></a></li>`).join('')}</ul>`;
+const to=(R,x)=>R+(x.to||`projects/${x.project}/`);
+const news=(R,n)=>`<ul class="news">${N.slice(0,n).map(x=>`<li><a href="${to(R,x)}">${pic(R,x.img)}<b>${e(x.text)}</b><span class="date">${day(x.date)}</span></a></li>`).join('')}</ul>`;
 const strip=(R,ids)=>`<div class="strip">${ids.map(i=>{const g=G.find(x=>x.img===i);return`<a href="${R}gallery/#${g.id}">${pic(R,i)}<b>${e(g.name)}</b></a>`}).join('')}</div>`;
 
 fs.rmSync(OUT,{recursive:true,force:true});
@@ -59,10 +62,11 @@ page('index.html',{title:S.name,desc:S.tagline,cls:'home',sky:true,body:R=>`<mai
 <div class="panel" aria-live="polite">${key}<div><h2 class="nm"></h2><p class="ln"></p></div><button class="rd x" type="button" aria-label="Close">${ic.x}</button><p class="note"></p><div class="with" aria-label="Works with"></div><p class="steps" aria-hidden="true"></p><div class="act"><button class="rd pv" type="button" aria-label="Previous">${ic.l}</button><a class="go" target="_blank" rel="noopener"></a><button class="rd nx" type="button" aria-label="Next">${ic.r}</button></div><a class="more">See how it works</a></div>
 <div class="in">
 ${posts.length?`<section><h2>Fresh off the bench</h2><div class="posts">${posts.slice(0,3).map(p=>card(R,p)).join('')}</div>${posts.length>3?`<a class="link" href="${R}blog/">All posts</a>`:''}</section>`:''}
-<section><h2>Right now</h2><div class="live" id="live" data-root="${R}"><svg class="clk" viewBox="0 0 360 250" role="img" aria-label="A gear clock showing your time"></svg><div><p class="k2" id="wk">Worked on lately</p><div class="warm" id="warm">${[...new Set(N.map(x=>x.project))].slice(0,3).map(s=>`<a href="${R}projects/${s}/">${pic(R,by[s].img)}<b>${e(by[s].name)}</b><span>${day(N.find(x=>x.project===s).date)}</span></a>`).join('')}</div></div></div></section>
+<section class="join"><a class="link" href="${R}map/">See how they join up</a></section>
+<section><h2>Right now</h2><div class="live" id="live" data-root="${R}"><svg class="clk" viewBox="0 0 360 250" role="img" aria-label="A gear clock showing your time"></svg><div><p class="k2" id="wk">Worked on lately</p><div class="warm" id="warm">${[...new Set(N.filter(x=>x.project).map(x=>x.project))].slice(0,3).map(s=>`<a href="${R}projects/${s}/">${pic(R,by[s].img)}<b>${e(by[s].name)}</b><span>${day(N.find(x=>x.project===s).date)}</span></a>`).join('')}</div></div></div></section>
 <section><h2>What’s new</h2>${news(R,4)}<a class="link" href="${R}whats-new/">All the news</a></section>
 <section><h2>Spin and print</h2>${strip(R,['ship','castle','medalstar','sub','drake'])}<a class="link" href="${R}gallery/">Open the gallery</a></section></div></main>
-<script>window.BENCH=${JSON.stringify({owner:S.github,map:Object.fromEntries(P.filter(p=>p.repo).map(p=>[p.repo,{s:p.slug,n:p.name,i:p.img}]))})}</script><script src="${R}assets/js/now.js" defer></script>
+<script>window.BENCH=${JSON.stringify({owner:S.github,map:Object.fromEntries(P.filter(p=>p.repo).map(p=>[p.repo,{s:p.slug,n:p.name,i:p.img}]))})}</script><script src="${R}assets/${v('js/now.js')}" defer></script>
 ${sky(R,{items:P.map(p=>skyItem(R,p)),circles:L.circles,links:L.links.map(l=>[l.a,l.b,l.draw])})}`});
 
 // ---- projects: the item itself on top, going from stars to code to the real thing
@@ -73,10 +77,11 @@ page(`projects/${p.slug}/index.html`,{title:p.name,desc:p.intro,cls:'proj',sky:t
 <section class="facts">${p.facts.map(([a,b])=>`<div><b>${e(a)}</b><span>${e(b)}</span></div>`).join('')}</section>
 ${p.path?`<section class="path">${[['station','A gauge sends a burst'],['mast','A hilltop passes it on'],['pi','A base station hears it'],['map','The map shows the links']].map(([i,t])=>`<div><img src="${R}assets/img/${i==='map'?'map.svg':i+'.webp'}" alt="" loading="lazy"><b>${t}</b></div>`).join('')}</section>`:''}
 ${p.strip?`<section>${strip(R,p.strip)}<a class="link" href="${R}gallery/">Spin and print them</a></section>`:''}
+${p.book?`<section class="book"><h2>${e(p.book.title)}</h2><p class="sub">${e(p.book.line)}</p><div class="strip">${p.book.pages.map(([n,t])=>`<a href="${p.book.read}&amp;page=${n}" target="_blank" rel="noopener"><img src="${R}assets/pics/nobody-${String(n).padStart(2,'0')}.webp" width="620" height="1000" alt="${e(t)}" loading="lazy"></a>`).join('')}</div><div class="acts"><a class="go" ${ext(R,p.book.read)}>Read it</a><a class="pill" href="${R}gallery/#${p.book.print}">Spin and print</a></div></section>`:''}
 ${p.pics?`<section class="pics${p.pics.length===1?' one':''}">${p.pics.map(([f,c])=>`<figure><img src="${R}assets/pics/${f}.webp" alt="${e(c)}" loading="lazy"><figcaption>${e(c)}</figcaption></figure>`).join('')}${p.picNote?`<p class="pn">${e(p.picNote)}</p>`:''}</section>`:''}
 ${goes.length?`<section><h2>Works with</h2><div class="goes">${goes.map(([q,w])=>`<a href="${R}projects/${q.slug}/">${pic(R,q.img)}<p><b>${e(q.name)}</b><span>${e(w)}</span></p></a>`).join('')}</div></section>`:''}
 ${late.length?`<section><h2>Lately</h2><ul class="late">${late.map(x=>`<li><span class="date">${day(x.date)}</span>${e(x.text)}</li>`).join('')}</ul></section>`:''}
-${p.repo?`<a class="link" href="https://github.com/${S.github}/${p.repo}">See the code</a>`:''}</div></main>
+${p.repo||p.code?`<a class="link" href="https://github.com/${S.github}/${p.code||p.repo}">See the code</a>`:''}</div></main>
 ${sky(R,{solo:p.slug,items:[skyItem(R,p)]})}`})}
 
 // ---- gallery
@@ -86,10 +91,18 @@ page('gallery/index.html',{title:'Gallery',desc:'3D models to spin with your fin
 <div class="chips">${kinds.map((k,i)=>`<button type="button" aria-pressed="${!i}" data-k="${k}">${k}</button>`).join('')}</div>
 <div class="gal">${items.map(g=>`<button type="button" class="gi" data-id="${g.id}" data-k="${g.kind}">${pic(R,g.img)}<b>${e(g.name)}</b><span>${g.file?'Spin and print':'Spin'}</span></button>`).join('')}</div></main>
 <dialog id="v" aria-label="3D model"><div class="ld">Loading</div><div class="vt"><h2></h2><p></p></div><button class="rd x" type="button" aria-label="Close">${ic.x}</button><div class="vb"></div></dialog>
-<script>window.G=${JSON.stringify(items.map(({id,name,glb,file,fileNote,metal,rough,up,size,mb,from})=>({id,name,glb,file,fileNote,metal,rough,up,size,mb,from,fromName:by[from].name})))};window.R="${R}"</script><script type="module" src="${R}assets/js/viewer.js"></script>`});
+<script>window.G=${JSON.stringify(items.map(({id,name,glb,file,fileNote,metal,rough,up,size,mb,from})=>({id,name,glb,file,fileNote,metal,rough,up,size,mb,from,fromName:by[from].name})))};window.R="${R}"</script><script type="module" src="${R}assets/${v('js/viewer.js')}"></script>`});
+
+// ---- the map: every project, what it is, and what it passes to the others
+const lk=L.links.map(l=>({...l,to:l.from===l.a?l.b:l.a}));
+page('map/index.html',{title:'Map',desc:'Every project, what it is, and how they join up.',cur:'map',cls:'mapp',body:R=>`<main class="in pg"><h1>How it all joins up</h1><p class="sub">Touch one to see what it talks to.</p>
+<div class="map" id="map"><svg aria-hidden="true"></svg>${P.map(p=>`<button type="button" class="nd${lk.some(l=>l.a===p.slug||l.b===p.slug)?'':' solo'}" data-id="${p.slug}" aria-pressed="false" style="--x:${MP.wide[p.slug][0]}%;--y:${MP.wide[p.slug][1]}%;--tx:${MP.tall[p.slug][0]}%;--ty:${MP.tall[p.slug][1]}%"><span>${pic(R,p.img)}</span><b>${e(p.name)}</b></button>`).join('')}</div>
+<div class="tell" id="tell" aria-live="polite" hidden></div>
+${MP.groups.map(g=>`<section class="grp"><h2>${e(g.name)}</h2><ul>${g.of.map(s=>by[s]).map(p=>`<li><a href="${R}projects/${p.slug}/">${pic(R,p.img)}<p><b>${e(p.name)}</b><span>${e(p.intro)}</span></p></a>${lk.filter(l=>l.from===p.slug).map(l=>`<p class="to"><i></i>${e(l.why)}</p>`).join('')}</li>`).join('')}</ul></section>`).join('')}</main>
+<script>window.MAP=${JSON.stringify({p:Object.fromEntries(P.map(p=>[p.slug,{n:p.name,l:p.line,u:`${R}projects/${p.slug}/`}])),l:lk.map(l=>[l.from,l.to,l.why])}).replace(/</g,'\\u003c')}</script><script src="${R}assets/${v('js/map.js')}"></script>`});
 
 // ---- what's new, blog, about, 404
-page('whats-new/index.html',{title:'What’s new',desc:'The latest changes across every project.',cur:'news',own:'grease',body:R=>`<main class="in pg"><h1>What’s new</h1><div class="days">${[...new Set(N.map(x=>x.date))].map(d=>`<section><h2>${day(d)}</h2><ul>${N.filter(x=>x.date===d).map(x=>`<li><a href="${R}projects/${x.project}/">${pic(R,x.img)}<p><b>${e(x.text)}</b><span>${e(by[x.project].name)}</span></p></a></li>`).join('')}</ul></section>`).join('')}</div></main>`});
+page('whats-new/index.html',{title:'What’s new',desc:'The latest changes across every project.',cur:'news',own:'grease',body:R=>`<main class="in pg"><h1>What’s new</h1><div class="days">${[...new Set(N.map(x=>x.date))].map(d=>`<section><h2>${day(d)}</h2><ul>${N.filter(x=>x.date===d).map(x=>`<li><a href="${to(R,x)}">${pic(R,x.img)}<p><b>${e(x.text)}</b><span>${e(x.project?by[x.project].name:S.name)}</span></p></a></li>`).join('')}</ul></section>`).join('')}</div></main>`});
 page('blog/index.html',{title:'Blog',desc:'How things got built, one at a time.',cur:'blog',body:R=>`<main class="in pg"><header class="cam">${cam(R,'workshop',1080,864,'.715,.33')}<div><h1>Blog</h1><p class="sub">How things got built, one at a time.</p></div></header><div class="posts">${posts.length?posts.map(p=>card(R,p)).join(''):'<p>The first post is on its way.</p>'}</div></main>`});
 for(const p of posts)page(`blog/${p.slug}/index.html`,{title:p.title,desc:p.line,cur:'blog',body:R=>`<main class="in"><header class="ph1"><img src="${R}assets/img/${p.img}.webp" alt=""><div><p class="date">${day(p.date)} ${p.date.slice(0,4)}</p><h1>${e(p.title)}</h1></div></header><article class="post">${md(p.text,R)}</article></main>`});
 page('about/index.html',{title:'About',desc:A.lines[0],cur:'about',own:'suit',body:R=>`<main class="in pg ab"><header class="cam">${cam(R,'suit',504,700,'.97,.6')}<div><h1>${e(A.hello)}</h1>${A.lines.map(l=>`<p>${e(l)}</p>`).join('')}</div></header><div class="pile">${P.map(p=>`<a href="${R}projects/${p.slug}/">${pic(R,p.img)}<b>${e(p.name)}</b></a>`).join('')}</div></main>`});

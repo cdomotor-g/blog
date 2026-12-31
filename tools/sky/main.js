@@ -1,6 +1,6 @@
 import {WebGLRenderer,Scene,PerspectiveCamera,Matrix4,Vector2,Vector3,Group,Mesh,Points,BufferGeometry,BufferAttribute,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,HemisphereLight,DirectionalLight,PCFShadowMap,NoToneMapping,NeutralToneMapping,PMREMGenerator,Texture,CanvasTexture,SRGBColorSpace,RepeatWrapping,DoubleSide,FrontSide,AdditiveBlending,PlaneGeometry,Color,DataTexture,RGBAFormat,FloatType,NearestFilter,InstancedBufferGeometry,InstancedBufferAttribute,GreaterDepth} from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {ITEMS as SHOW,NODES,LINKS} from './items.js';import META from '../../src/sky/sky.json';import {constellation} from './links.js';
+import {ITEMS as SHOW,NODES,LINKS,PLACE} from './items.js';import META from '../../src/sky/sky.json';import {constellation} from './links.js';
 // window.SKY comes from the page: root, items (name, line, go ... from data/projects.json), circles and links (data/links.json), solo (one item, on its own page)
 const CFG=self.SKY,SOLO=!!CFG.solo,ITEMS=CFG.items.map(d=>({...SHOW.find(x=>x.id===d.id),...d})),NI=ITEMS.length,FILE=f=>CFG.root+'assets/sky/'+f;
 const gun=async f=>{const r=await fetch(FILE(f));if(!r.ok)throw new Error(f+' '+r.status);if(!self.DecompressionStream)throw new Error('old browser');return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
@@ -170,25 +170,21 @@ const ps=new Scene();const B=ball();O.forEach(o=>{o.tmp=makePoints(B,o.d.code)})
 const far=(()=>{const n=520,P=new Float32Array(n*3),q=new Float32Array(n*2);for(let i=0;i<n;i++){P.set([rnd()*2-1,rnd()*2-1,0],i*3);q.set([rnd(),rnd()],i*2)}const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(P,3));g.setAttribute('q',new BufferAttribute(q,2));const m=new ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:{value:0},uD:{value:1}},vertexShader:`attribute vec2 q;uniform float uT,uD;varying vec2 vQ;void main(){vQ=q;vec2 p=position.xy;p.x=mod(p.x+1.+uT*.0016*(.3+q.x),2.)-1.;p.y=mod(p.y+1.+uT*.0009*(.3+q.x),2.)-1.;gl_Position=vec4(p,.5,1.);gl_PointSize=(1.+q.x*q.x*q.x*2.)*uD;vQ.y=(.15+.55*q.x)*(.7+.3*sin(uT*(.5+q.y)+q.y*50.));}`,fragmentShader:`varying vec2 vQ;void main(){float a=smoothstep(1.,.4,length(gl_PointCoord-.5)*2.)*vQ.y;gl_FragColor=vec4(mix(vec3(1.),${GREEN},step(.9,fract(vQ.x*37.))),a);}`});const p=new Points(g,m);p.frustumCulled=false;const s=new Scene();s.add(p);return{s,u:m.uniforms}})();
 // ---------- layout
 let cur=-1,vh=innerHeight;
-// GR: the linked ones, laid out as a square. CIRC: who gets a circle ("linked" or "all" in data/links.json)
-const GR=new Set((CFG.links||[]).flatMap(l=>[l[0],l[1]])),CIRC=o=>GR.has(o.d.id)||CFG.circles==='all',FOUR=new Set(['flood-net','flood-radio','station-planner','pi-receiver']),web=!SOLO&&GR.size?constellation(R,GREEN):null;
+// GR: the linked ones. CIRC: who gets a circle ("linked" or "all" in data/links.json)
+const GR=new Set((CFG.links||[]).flatMap(l=>[l[0],l[1]])),CIRC=o=>GR.has(o.d.id)||CFG.circles==='all',web=!SOLO&&GR.size?constellation(R,GREEN):null;
 function place(){W=sec.clientWidth;vh=innerHeight;
  // big screens: the names and the title grow along with the projects
  const big_=SOLO||W<1500?1:clamp(Math.min(W/1440,vh/900),1,2);sec.style.setProperty('--k',big_.toFixed(3));
  if(SOLO){const s=sec.clientHeight;H=s;const o=O[0];o.x=W/2;o.y=s/2;o.r=Math.min(W*.46,s*.47)}
- else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,lone=O.filter(o=>!FOUR.has(o.d.id)),set=O.filter(o=>FOUR.has(o.d.id)),FIT=.84,NAME=30*big_;
- // the four sit in a square: names above the top two and below the bottom two, so the lines between the circles stay clear
- const square=(cx,y,c,gx,gy)=>set.forEach((o,i)=>{const row=i>>1;o.c=c;o.r=c*(o.d.fit||FIT);o.up=!row;o.x=cx+(i%2?1:-1)*(c+gx/2);o.y=y+c+row*(c*2+gy)});
- if(W<760||W<1000&&vh>W*1.1){// two on their own, the linked four, then the last one
-  const r=Math.min(W*.225,112),g=Math.min(W*.155,110),c=Math.min((W-24-g)/4,112),y0=top+12+r,y1=y0+14+r+NAME*2+30,y2=y1+c*4+g+NAME+20;
-  lone.forEach((o,i)=>{const last=i===lone.length-1&&i%2===0,b=i>1;o.r=r;o.x=W*(last?.5:i%2?.74:.26);o.y=b?y2+r+(i-2>>1)*(r*2+34):y0+(i%2?14:0)});
-  square(W/2,y1,c,g,g);H=Math.max(vh,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+76)}
- else{// the lone ones stacked down the left, the linked four on the right
-  H=Math.max(vh,620);const wd=Math.min(W-60,Math.max(1320,H*1.95)),x0=(W-wd)/2,c=Math.min((H-64-NAME*2-40)/4.8,wd*.54/5.4),gx=c*1.4,gy=c*.8,sw=c*4+gx,cy=(H+64)/2;
-  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-24*big_-36-NAME*2)/4.05,150*big_*big_),rows=Math.ceil(lone.length/2),step=r*2+NAME+12,y0=Math.max(top+24*big_+r,Math.min(H*.5,H-24-NAME-r-(rows-1)*step));
-  lone.forEach((o,i)=>{o.r=r;const last=i===lone.length-1&&i%2===0;o.x=x0+lw*(last?.5:i%2?.76:.24);o.y=y0+(i>>1)*step+(i%2?16:0)});
-  square(x0+wd-sw/2,cy-c*2-gy/2,c,gx,gy);H=Math.max(H,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+90)}
- lone.forEach(o=>{if(CIRC(o)){o.c=o.r;o.r*=FIT}});
+ else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,FIT=.84,NAME=30*big_,tall=W<760||W<1000&&vh>W*1.1,at=PLACE[tall?'tall':'wide'];
+ // every project has a column and a row in items.js; a new one without a place goes on the end
+ const nc=tall?2:5,seat=O.map(o=>at[o.d.id]);let nr=Math.max(...seat.filter(Boolean).map(p=>p[1]))+1;const left=seat.filter(p=>!p).length;let k=0;seat.forEach((p,i)=>{if(!p){seat[i]=[k%nc+(left-k<nc&&k>=left-left%nc?(nc-left%nc)/2:0),nr+Math.floor(k/nc)];k++}});nr=Math.max(...seat.map(p=>p[1]))+1;
+ if(tall){const r=Math.min(W*.217,150),up=PLACE.up;let y=top+10+r;const Y=[];for(let q=0;q<nr;q++){Y.push(y);const mine=seat.some((p,i)=>p[1]===q&&!up.includes(O[i].d.id)),next=seat.some((p,i)=>p[1]===q+1&&up.includes(O[i].d.id));y+=r*2+16+(mine?NAME:0)+(next?NAME:0)+(!mine&&!next?r*.3:0)}
+  O.forEach((o,i)=>{const[c,q]=seat[i];o.r=r;o.up=up.includes(o.d.id);o.x=W*(.5+(c-.5)*Math.min(.5,430/W));o.y=Y[q]});H=Y[nr-1]+r+NAME+60}
+ else{// names above the top row and below the bottom one, so the lines between the circles stay clear
+  H=Math.max(vh,620);const wd=Math.min(W-56,H*2.35),r=Math.min(wd/nc/2.34,(H-top-20*big_-NAME*2-(nr-1)*56*big_-50)/(nr*2.06),165*big_*big_),dx=(wd-r*2)/(nc-1),used=nr*r*2+(nr-1)*Math.max(56*big_,r*.42)+NAME*2,y0=top+8*big_+Math.max(0,(H-top-30-used)/2)+NAME+r,dy=r*2+Math.max(56*big_,r*.42);
+  O.forEach((o,i)=>{const[c,q]=seat[i];o.r=r;o.up=q<1;o.x=(W-wd)/2+r+c*dx;o.y=y0+q*(q>1?dy+NAME:dy)+(c%2?9:-9)*big_});H=Math.max(H,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+NAME+30)}
+ O.forEach(o=>{if(CIRC(o)){o.c=o.r;o.r*=o.d.fit||FIT}else o.r*=.97});
  if(web)web.place(O.filter(CIRC),(CFG.links||[]).filter(l=>l[2]).map(l=>[O.find(o=>o.d.id===l[0]),O.find(o=>o.d.id===l[1])]).filter(l=>l[0]&&l[1]),W,H);
  sec.style.height=H+'px'}
  R.setPixelRatio(dpr);R.setSize(W,H,false);const nm=30*big_;O.forEach(o=>{const k=o.c||o.r;o.b.style.cssText=`left:${o.x-k}px;top:${o.y-k-(o.up?nm:0)}px;width:${k*2}px;height:${k*2+nm}px;align-items:${o.up?'start':'end'}`})}

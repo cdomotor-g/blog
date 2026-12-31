@@ -1,5 +1,10 @@
-// Code on show: real lines from each project's public repo, wrapped to fit. The homeschool app's
-// repo is private, so its lines were written for this site.
+// Code on show: real lines from each project's public repo, wrapped to fit. The homeschool app's and
+// The Droggies' repos are private, so those lines were written for this site.
+// Where each project sits on the home page, as [column, row]. wide: 5 across. tall (phones): 2 across.
+export const PLACE={
+ wide:{game1:[0,0],homeschool:[0,1],'ring-jet':[1,0],'gear-clock':[1,1],droggies:[2,0],'claude-meter':[2,1],'flood-net':[3,0],'station-planner':[3,1],'flood-radio':[4,0],'pi-receiver':[4,1]},
+ tall:{game1:[0,0],homeschool:[1,0],'ring-jet':[0,1],'gear-clock':[1,1],droggies:[0,2],'claude-meter':[1,2],'station-planner':[0,3],'flood-net':[1,3],'pi-receiver':[0,4],'flood-radio':[1,4]},
+ up:['station-planner','flood-net']}; // on a phone, these have their name above
 export const ITEMS=[
 {id:'game1',models:['airship','lighthouse','ship'],view:{airship:[.9,.16,1.0,0],lighthouse:[.5,.2,1.06,0],ship:[.8,.2,1.12,0]},spin:'turn',code:
 `if (s.togo < 60) {
@@ -47,6 +52,36 @@ def ell(xc,rc,a,b,
   return np.c_[
     xc+a*np.cos(t),
     rc+b*np.sin(t)]`},
+{id:'droggies',models:['droggies'],view:{droggies:[-.3,.3,1.12,0]},spin:'swing',amp:.55,code:
+`let light = 'green';
+function help(deed) {
+  if (deed === 'poke it')
+    light = 'grey';
+  return light;
+}
+async function ep1() {
+  await boil('billy');
+  // ninety seconds...
+  help('poke it');
+  if (light !== 'green')
+    smoke.escape();
+  return 'a long day';
+}`},
+{id:'claude-meter',models:['claude-meter'],view:{'claude-meter':[-.3,.08,1.1,0]},spin:'swing',amp:.4,code:
+`// +ve = using it
+// faster than time
+const delta =
+  used - elapsedPct;
+let status;
+if (used >= 100)
+  status = "out";
+else if (delta
+    > ON_PACE_BAND)
+  status = "over";
+else if (delta
+    < -ON_PACE_BAND)
+  status = "under";
+else status = "on";`},
 {id:'flood-net',models:['logo'],view:{logo:[0,.02,1,0]},spin:'coin',code:
 `function horizonKm(hM,
     k = K_FACTOR) {

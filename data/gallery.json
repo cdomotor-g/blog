@@ -1,5 +1,7 @@
 [
  {"id": "ring-jet", "name": "Ring-jet motor", "img": "ringjet", "glb": "ring-jet", "file": "ring-jet-print-files.zip", "fileNote": "9 parts, zipped", "kind": "Machines", "from": "ring-jet"},
+ {"id": "nobody", "name": "Nobody, a story book", "img": "nobody", "glb": "nobody", "file": "nobody-booklet.pdf", "fileNote": "A4 booklet to fold", "kind": "Books", "from": "game1"},
+ {"id": "droggies", "name": "Gauging hut", "img": "droggies", "glb": "droggies", "kind": "Buildings", "from": "droggies"},
  {"id": "homeschool", "name": "Field book", "img": "homeschool", "glb": "homeschool", "kind": "Machines", "from": "homeschool"},
  {"id": "castle", "name": "The castle", "img": "castle", "glb": "castle", "file": "castle.stl", "kind": "Buildings", "from": "game1"},
  {"id": "old-tunny", "name": "Old Tunny", "img": "tunny", "glb": "old-tunny", "file": "old-tunny.stl", "kind": "Ships", "from": "game1"},
@@ -22,5 +24,6 @@
  {"id": "mooring-mast", "name": "Airship mast", "img": "mooring", "glb": "mooring-mast", "file": "mooring-mast.stl", "kind": "Buildings", "from": "game1"},
  {"id": "beacon", "name": "Light in the dark medal", "img": "medalbeacon", "file": "beacon-bronze.stl", "metal": "#b06a35", "kind": "Medals", "from": "game1"},
  {"id": "mill", "name": "Mill", "img": "mill", "glb": "mill-stone", "file": "mill.stl", "kind": "Buildings", "from": "game1"},
- {"id": "ash-drake", "name": "Ash Drake", "img": "drake", "glb": "ash-drake", "kind": "Creatures", "from": "game1"}
+ {"id": "ash-drake", "name": "Ash Drake", "img": "drake", "glb": "ash-drake", "kind": "Creatures", "from": "game1"},
+ {"id": "claude-meter", "name": "Desk meter", "img": "meter", "glb": "claude-meter", "kind": "Machines", "from": "claude-meter"}
 ]

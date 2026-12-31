@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
+<title>Claude Meter sample | Cam’s Workbench</title><meta name="description" content="Slide the figures and see if you’re using a plan faster than the clock. Sample figures only.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Geist;src:url(../../assets/fonts/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--g:#2BE874;--r:#ff6f61;--b:#6cb4ff;--m:#A3ADA8;--l:rgba(255,255,255,.14)}*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:17px/1.45 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--m);text-decoration:none;font-weight:600}.back:hover{color:var(--g)}
+h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.03em;line-height:1.05;margin:10px 0 6px}.s{color:var(--m);margin:0}
+.card{margin:28px 0 0;padding:24px 22px;border:1px solid var(--l);border-radius:26px;background:#0b0f0d}
+.word{font-size:clamp(30px,8vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--c)}.say{margin:6px 0 0;min-height:2.9em}
+.bar{position:relative;height:30px;margin:26px 0 8px;border-radius:15px;background:#20262a}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:15px;background:var(--c);min-width:0}.bar u{position:absolute;top:-10px;bottom:-10px;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 4px #0b0f0d}
+.key{display:flex;justify-content:space-between;color:var(--m);font-size:15px}
+svg{display:block;width:100%;height:auto;margin-top:22px;overflow:visible}
+label{display:grid;grid-template-columns:1fr auto;margin-top:22px;font-weight:600}output{font-variant-numeric:tabular-nums;color:var(--m)}input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:#fff}#u{accent-color:var(--c)}
+.t{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.t button{font:600 15px Geist,sans-serif;color:#fff;background:#0d1110;border:1px solid var(--l);border-radius:23px;min-height:46px;padding:0 18px;cursor:pointer}.t button[aria-pressed=true]{background:#fff;color:#000}
+.n{color:var(--m);font-size:15px;margin-top:22px}:focus-visible{outline:2px solid var(--g);outline-offset:3px}</style></head>
+<body style="--c:var(--g)"><main><a class="back" href="../../projects/claude-meter/">Back to Claude Meter</a><h1>Too fast, or on pace?</h1><p class="s">Slide the figures. They’re only samples.</p>
+<div class="card"><div class="word" id="w" aria-live="polite"></div><p class="say" id="say"></p><div class="bar" aria-hidden="true"><i id="fill"></i><u id="now"></u></div><div class="key"><span>Bar: used</span><span>White line: time gone</span></div>
+<svg id="g" viewBox="0 0 640 210" role="img" aria-label="Use over time, and where it is heading"></svg></div>
+<div class="t" id="win"><button type="button" data-h="5" aria-pressed="false">A 5-hour session</button><button type="button" data-h="168" aria-pressed="true">A week</button></div>
+<label for="u">Used so far<output id="uo"></output><input id="u" type="range" min="0" max="100" value="60"></label><label for="t">Time gone<output id="to"></output><input id="t" type="range" min="1" max="99" value="40"></label>
+<p class="n">The real one fills these in by itself. An unofficial tool, not made by Anthropic.</p></main>
+<script type="module">import{computePace}from'./pace.js';const $=i=>document.getElementById(i);let H=168;
+const len=h=>{const m=Math.round(h*60);if(m<60)return m+(m===1?' minute':' minutes');if(h<48){const a=Math.floor(m/60),b=m%60;return a+(a===1?' hour':' hours')+(b&&h<10?' '+b+' min':'')}return(h/24).toFixed(1).replace('.0','')+' days'};
+const W={over:['Too fast','--r'],on:['On pace','--g'],under:['Room to spare','--b'],out:['All used','--r']};
+function go(){const u=+$('u').value,t=+$('t').value,p=computePace(u,H,H*t/100),[w,c]=W[p.status];document.body.style.setProperty('--c',`var(${c})`);$('w').textContent=w;$('uo').textContent=u+'%';$('to').textContent=t+'%';$('fill').style.width=u+'%';$('now').style.left=t+'%';
+ $('say').textContent=p.status==='out'?`Nothing left for ${len(H*(1-t/100))}, until it resets.`:p.runOutMs!==null?`At this rate it runs out in ${len(p.runOutMs-H*t/100)}, which is ${len(H-p.runOutMs)} before the reset.`:`At this rate, about ${Math.round(p.spareAtReset)}% is left over at the reset.`;
+ const X=v=>v*6.4,Y=v=>190-v*1.7,end=p.runOutMs!==null?[p.runOutMs/H*100,100]:[100,100-(p.spareAtReset??0)];
+ $('g').innerHTML=`<path d="M0 ${Y(100)}H640M0 ${Y(0)}H640" stroke="rgba(255,255,255,.16)"/><path d="M0 ${Y(0)}L640 ${Y(100)}" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><path d="M${X(t)} ${Y(u)}L${X(end[0])} ${Y(end[1])}" stroke="var(--c)" stroke-width="3" stroke-dasharray="9 8" fill="none"/><path d="M0 ${Y(0)}L${X(t)} ${Y(u)}" stroke="var(--c)" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="${X(t)}" cy="${Y(u)}" r="9" fill="#fff"/><text x="0" y="208" fill="#A3ADA8" font-size="17">Start</text><text x="640" y="208" text-anchor="end" fill="#A3ADA8" font-size="17">Reset</text><text x="0" y="12" fill="#A3ADA8" font-size="17">All used</text>`}
+$('u').oninput=$('t').oninput=go;$('win').onclick=e=>{const b=e.target.closest('button');if(!b)return;H=+b.dataset.h;$('win').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));go()};go()</script></body></html>

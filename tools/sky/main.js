@@ -162,7 +162,7 @@ async function logo(){const im=new Image();im.src=FILE('logo.webp');await im.dec
 // ---------- items
 const cam=new PerspectiveCamera(20,1,1,20),DI=1/Math.sin(10*Math.PI/180);cam.matrixAutoUpdate=false;
 // everyone starts as stars, then takes its turn, so the sky is never all in one stage
-const O=ITEMS.map((d,i)=>{const b=document.createElement('button');b.className='lab';b.innerHTML='<span></span>';b.firstChild.textContent=d.name;b.setAttribute('aria-label',d.name+': '+d.line);b.onclick=()=>open(i);labs.append(b);return{d,i,b,mi:0,t:SOLO?.1:.4-i*T.x/NI,yaw:0,turn:0,x:0,y:0,r:60,cx:0,cy:0,cr:60,vis:1,ms:[],drag:0,vel:0}});
+const O=ITEMS.map((d,i)=>{const b=document.createElement('button');b.className='lab';b.innerHTML='<span></span>';b.firstChild.textContent=d.name;b.setAttribute('aria-label',d.name+': '+d.line);b.onclick=()=>open(i);labs.append(b);return{d,i,b,hid:!!CFG.hid,lag:0,mi:0,t:SOLO?.1:.4-i*T.x/NI,yaw:0,turn:0,x:0,y:0,r:60,cx:0,cy:0,cr:60,vis:1,ms:[],drag:0,vel:0}});
 // first dots before any model has loaded: a plain ball
 const ball=()=>{const P=[],N=[],C=[];for(let i=0;i<NP;i++){const y=1-2*(i+.5)/NP,a=i*2.39996,r=Math.sqrt(1-y*y);P.push(Math.cos(a)*r,y,Math.sin(a)*r);N.push(Math.cos(a)*r,y,Math.sin(a)*r);C.push(.7,.9,.8)}return{n:NP,P:new Float32BufferAttribute(P,3),N:new Float32BufferAttribute(N,3),C:new Float32BufferAttribute(C,3)}};
 const ps=new Scene();const B=ball();O.forEach(o=>{o.tmp=makePoints(B,o.d.code)});
@@ -197,7 +197,7 @@ function open(i){if(SOLO)return;const was=cur;cur=i;document.body.classList.togg
  const o=O[i],d=o.d;$('.nm').textContent=d.name;$('.ln').textContent=d.line;$('.note').textContent=d.note||'';$('.note').hidden=!d.note;$('.more').href=d.page;with_(d);$('.go').textContent=d.goLabel;const sl=['Stars','Code','Shape',...(d.steps||['Real'])],sb_=$('.steps');sb_.replaceChildren(...sl.map(x=>{const b=document.createElement('b');b.textContent=x;return b}));sb_.style.gridTemplateColumns=`repeat(${sl.length},auto)`;sb_.classList.toggle('many',sl.length>4);steps=[...sb_.children];o.sn=-1;keyb.classList.remove('on');$('.go').href=d.go;if(!RM&&!still){if(o.t>T.g&&o.t<T.x)o.t=o.t>T.f?T.r:T.s-.3;else o.t=Math.max(o.t,T.s-.3)}else o.t=T.k+.5;o.drag=o.dragY=0;$('.x').focus({preventScroll:true})}
 const tap=(s,f)=>{const e=$(s);if(e)e.onclick=f};tap('.x',()=>open(-1));tap('.pv',()=>open((cur+NI-1)%NI));tap('.nx',()=>open((cur+1)%NI));addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.body.classList.contains('menu')&&cur>=0)open(-1)}if(cur>=0&&e.key==='ArrowRight')$('.nx').click();if(cur>=0&&e.key==='ArrowLeft')$('.pv').click()});
 const on_=()=>SOLO?0:cur;let px=null;sec.addEventListener('pointerdown',e=>{if(on_()<0||e.target.closest('.panel,a,button'))return;px=[e.clientX,e.clientY,0]});addEventListener('pointermove',e=>{if(!px||on_()<0)return;const d=e.clientX-px[0];px[0]=e.clientX;px[2]+=Math.abs(d);const o=O[on_()];o.drag+=d*.011;o.vel=d*.011;o.dragY=clamp((o.dragY||0)+(e.clientY-px[1])*.008,-1.2,1.2);px[1]=e.clientY;if(still)need=1});addEventListener('pointerup',()=>{px=null});addEventListener('pointercancel',()=>{px=null});
-const sb=$('#still'),icon=()=>{sb.innerHTML=still?'<svg viewBox="0 0 20 20"><path d="M6 3.500v13l10.500-6.500z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M5 3.500h3.600v13H5zM11.400 3.500H15v13h-3.600z"/></svg>';sb.setAttribute('aria-label',still?'Start the movement':'Stop the movement')};sb.onclick=()=>{still=!still;if(!still)RM=false;icon();need=1};icon();
+const sb=$('#still'),icon=()=>{sb.innerHTML=still?'<svg viewBox="0 0 20 20"><path d="M6 3.500v13l10.500-6.500z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M5 3.500h3.600v13H5zM11.400 3.500H15v13h-3.600z"/></svg>';sb.setAttribute('aria-label',still?'Start the movement':'Stop the movement')};sb.onclick=()=>{still=!still;if(!still)RM=false;icon();need=1;dispatchEvent(new CustomEvent('bench:still',{detail:still}))};icon();
 // ---------- frame
 // ring-jet after its cutaway: it closes, then water runs while it turns on two axes. [second, turn, tilt, size]
 const EX=10.6,CL=1.5,WA=2.1,KEY2=[[0,-1.02,.15,1.1],[1.5,-1.3,.2,1.02],[2.8,-1.15,.26,.86],[5,-.1,.13,.88],[7,1.2,.36,.86],[8.8,2.05,-.42,.86],[10.6,2.95,-.16,.9],[13,3.5,.1,.92]];
@@ -205,9 +205,9 @@ const path2=e=>{let i=0;while(i<KEY2.length-2&&e>KEY2[i+1][0])i++;const a=KEY2[M
 const PJ=new Matrix4(),OF=new Matrix4(),MV=new Matrix4(),VW=new Matrix4(),tm=new Matrix4();let need=1,clock=0,anim=0;
 const keyb=$('.key');let steps=[];
 function drawItem(o,dt){const isO=SOLO||o.i===cur,off=cur>=0&&!isO;
- const tv=off?0:1;o.vis+=(tv-o.vis)*(still?1:1-Math.exp(-dt*7));let tx=o.x,ty=o.y,tr=o.r;if(isO&&!SOLO)[tx,ty,tr]=big();const kk=still||!o.cx?1:1-Math.exp(-dt*6);o.cx+=(tx-o.cx)*kk;o.cy+=(ty-o.cy)*kk;o.cr+=(tr-o.cr)*kk;
+ const tv=off||o.hid?0:1;o.vis+=(tv-o.vis)*(still?1:1-Math.exp(-dt*7));let tx=o.x,ty=o.y,tr=o.r;if(isO&&!SOLO)[tx,ty,tr]=big();const kk=still||!o.cx?1:1-Math.exp(-dt*6);o.cx+=(tx-o.cx)*kk;o.cy+=(ty-o.cy)*kk;o.cr+=(tr-o.cr)*kk;
  const md=o.ms[o.mi];
- if(!still){const ex=md&&md.water,hold=isO&&!ex?1.5:1;let v=dt;if(ex&&o.t<HOLD&&o.t+v>=HOLD&&(o.e||0)<EX){o.t=HOLD-1e-6;o.e=(o.e||0)+v;v=0}if(o.t>T.k&&o.t<T.r)v/=hold;if(o.t>T.g&&o.t<T.c&&isO)v/=1.2;o.t+=v;if(!md&&o.t>T.c)o.t=T.c;if(o.t>=T.x){o.t-=T.x;o.e=0;if(o.ms.length>1){let n=o.mi;do n=(n+1)%o.d.models.length;while(!o.ms[n]);o.mi=n}}}else if(RM&&md&&o.t<T.k)o.t=T.k+.5;
+ if(!still){const ex=md&&md.water,hold=isO&&!ex?1.5:1;let v=dt;if(ex&&o.t<HOLD&&o.t+v>=HOLD&&(o.e||0)<EX){o.t=HOLD-1e-6;o.e=(o.e||0)+v;v=0}if(o.t>T.k&&o.t<T.r)v/=hold;if(o.t>T.g&&o.t<T.c&&isO)v/=1.2;if(o.lag>0&&o.t>T.k&&o.t<T.r){const u=Math.min(o.lag,v*.6);o.lag-=u;v-=u}o.t+=v;if(!md&&o.t>T.c)o.t=T.c;if(o.t>=T.x){o.t-=T.x;o.e=0;if(o.ms.length>1){let n=o.mi;do n=(n+1)%o.d.models.length;while(!o.ms[n]);o.mi=n}}}else if(RM&&md&&o.t<T.k)o.t=T.k+.5;
  if(o.vis<.004)return;const sy=scrollY;if(o.cy+o.cr*1.9<sy-60||o.cy-o.cr*1.9>sy+vh+60)return;
  const t=o.t,m=o.ms[o.mi],pt=m?m.pt:o.tmp,u=pt.u;
  const key=o.d.models[o.mi],vw=o.d.view[key];const real=sm(T.f-.3,T.f+1.4,t)*(1-sm(T.r-.2,T.r+.6,t));
@@ -235,12 +235,16 @@ let seenIt=true;if(self.IntersectionObserver)new IntersectionObserver(e=>{seenIt
 function frame(now){requestAnimationFrame(frame);if(document.hidden||!seenIt&&!self.DBG.rec)return;if(self.DBG.rec){if(!DBG.one)return;const d=DBG.one;DBG.one=0;clock+=d;anim+=d;step(d);return}let dt=Math.min(.05,(now-last)/1000);const raw=now-last;last=now;if(still&&!need&&!busy())return;need=0;if(still)dt=0;clock+=dt;anim+=dt;
  step(dt);if(self.DBG)stats.push(raw);
  if(!still&&++seen>50&&dpr>1.3&&raw<200){slow=slow*.96+raw*.04;if(seen>140&&slow>27){dpr=Math.max(1.25,dpr-.35);seen=0;slow=0;place()}}}
-const busy=()=>O.some(o=>Math.abs((o.i===cur||cur<0?1:0)-o.vis)>.01)||loading;
-let fc=0;function step(dt){fc++;R.setRenderTarget(null);R.clear();far.u.uT.value=clock;far.u.uD.value=dpr;R.render(far.s,cam);if(web){web.draw(O[cur===0?1:0].vis,clock,dt,dpr,still)}for(const o of O)if(o.i!==cur)drawItem(o,dt);if(cur>=0)drawItem(O[cur],dt)}
+const busy=()=>O.some(o=>Math.abs(((o.i===cur||cur<0)&&!o.hid?1:0)-o.vis)>.01)||loading;
+let fc=0;function step(dt){fc++;R.setRenderTarget(null);R.clear();far.u.uT.value=clock;far.u.uD.value=dpr;R.render(far.s,cam);if(web){web.draw(O.reduce((m,o)=>o.i===cur||!GR.has(o.d.id)?m:Math.min(m,o.vis),1),clock,dt,dpr,still)}for(const o of O)if(o.i!==cur)drawItem(o,dt);if(cur>=0)drawItem(O[cur],dt)}
 let loading=1;const nap=()=>new Promise(r=>setTimeout(r,30));
 async function load(){const order=O.flatMap(o=>o.d.models.slice(0,1).map(m=>[o,m,0])).sort((a,b)=>b[0].t-a[0].t).concat(O.flatMap(o=>o.d.models.slice(1).map((m,k)=>[o,m,k+1])));
  for(const[o,id,k]of order){try{const m=id==='logo'?await logo():await unpack(id);m.pt=makePoints(m.pts,o.d.code);m.pt.p.geometry.attributes.aS=o.tmp.p.geometry.attributes.aS;m.pt.p.geometry.attributes.aG=o.tmp.p.geometry.attributes.aG;m.pt.p.geometry.attributes.aR=o.tmp.p.geometry.attributes.aR;R.toneMapping=m.game||m.logo?NoToneMapping:NeutralToneMapping;cam.updateProjectionMatrix();R.compile(m.sc,cam);R.toneMapping=NoToneMapping;for(const g of m.grp.children){const mt=g.material;if(mt&&mt.map)R.initTexture(mt.map)}o.ms[k]=m;need=1}catch(e){console.error(id,e)}await nap()}
  loading=0;need=1;self.READY=1}
+// for the cannon (src/js/cannon.js): where each project is on the screen, fade one out, and let one gather itself again.
+// They land together, so each then waits a little longer as the real thing until they are spread round the cycle once more.
+CFG.at=()=>{const y=sec.getBoundingClientRect().top;return O.map(o=>({x:o.x,y:o.y+y,r:o.c||o.r}))};CFG.hide=i=>{if(!still)O[i].hid=true;need=1};
+CFG.born=i=>{const o=O[i];if(!o.hid)return;o.hid=false;need=1;if(still)return;o.e=0;o.t=T.g-1.15+(i%3)*.12;o.lag=i*T.x/NI*.8};
 addEventListener('resize',()=>{if(sec.clientWidth!==W||Math.abs(innerHeight-vh)>140){place();O.forEach(o=>{o.cx=0})}need=1});addEventListener('scroll',()=>{need=1},{passive:true});document.fonts.ready.then(()=>{place();need=1});
 place();self.DBG={O,T,web,open,step,stats,set:(f)=>f(),still:v=>{still=v;icon();need=1},adv:s=>{const q=still;still=false;for(let i=0;i<s*30;i++){clock+=1/30;anim+=1/30;step(1/30)}still=q},get dpr(){return dpr},get info(){return R.info.render}};
 requestAnimationFrame(t=>{last=t;frame(t)});load();

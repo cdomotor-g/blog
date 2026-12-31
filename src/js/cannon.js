@@ -29,7 +29,9 @@ function paint(from=cur,to=cur,m=0){const x=cx,s=S/G;x.setTransform(dpr,0,0,dpr,
    const g=o*(1-n);if(g>.02){const f=Math.sin(Math.PI*cl((m-.08)/.84)),L=mix(lum[from][k],lum[to][k],sm(.35,.65,m)),a=q.a+m*3,z=f*s*(.22+q.r*q.r*q.w*1.9);glyph(x,q.c,X+s/2+Math.cos(a)*z*.6+q.u*z*.7,Y+s/2+Math.sin(a)*z*.6+q.v*z*.7,s*(1.25+.5*L),g*(.25+.75*L),L>.8)}}
   x.globalAlpha=1}
  x.restore()}
-function morph(to,sec=2.8){return new Promise(y=>{if(still||to===cur){cur=to;paint();return y()}const from=cur;let t=0,l=0;busy++;const f=n=>{t+=l?Math.min(.05,(n-l)/1000):0;l=n;const m=still?1:cl(t/sec);paint(from,to,m);if(m<1)return requestAnimationFrame(f);cur=to;paint();busy--;y()};requestAnimationFrame(f)})}
+let live=null;function morph(to,sec=2.8){return new Promise(y=>{if(still||to===cur){cur=to;paint();return y()}const from=cur,me=live={to};let t=0,l=0;busy++;const f=n=>{if(live!==me){busy--;return y()}t+=l?Math.min(.05,(n-l)/1000):0;l=n;const m=still?1:cl(t/sec);paint(from,to,m);if(m<1)return requestAnimationFrame(f);cur=to;live=null;paint();busy--;y()};requestAnimationFrame(f)})}
+// a tap in the middle of a change jumps to the end of it
+const snap=()=>{if(live){cur=live.to;live=null;paint()}};
 // ---- where it sits: tucks down behind the edge, or goes, rather than cover a button
 const OWNPIC=$('.me');let away=!!OWNPIC;if(OWNPIC&&self.IntersectionObserver)new IntersectionObserver(e=>{away=e[e.length-1].isIntersecting;sit()},{threshold:.18}).observe(OWNPIC);
 const KEEP='main .go,main .pill,main .link,.chips button,.lab span,.steps,footer a',WORDS='main h2,main h3,main a,.gi';
@@ -89,7 +91,7 @@ if(OWNPIC)OWNPIC.onclick=()=>{if(still||running)return;const r=OWNPIC.getBoundin
 const sky=()=>self.SKY&&SKY.at?SKY:null,flat=()=>b.classList.contains('nogl')?[...document.querySelectorAll('.flat a')]:null;
 const marks=all=>(W,H)=>{const s=sky(),f=flat();if(f)return f.map(e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width*.35,land:()=>e.classList.add('in')}}).filter(p=>all||p.y>0&&p.y<H);
  if(!s||b.classList.contains('open'))return[];return s.at().map((p,i)=>({...p,i})).filter(p=>all||p.y>60&&p.y<H+p.r*.5).map(p=>({...p,land:()=>s.born(p.i)}))};
-btn.onclick=()=>{if(running||busy)return;if(still){cur=(cur+1)%3;return paint()}const pic=NAMES[cur]==='suit'?'workshop':NAMES[cur],to=HOME?marks(false):null;let L=[];show({pic,to:to&&((W,H)=>L=to(W,H)),onfire(){const s=sky();if(s)L.forEach(p=>s.hide(p.i))},done(){if(OWN)setTimeout(()=>morph(NAMES.indexOf(OWN)),900)}}).catch(()=>{running=0;sit()})};
+btn.onclick=()=>{if(running)return;snap();if(still){cur=(cur+1)%3;return paint()}const pic=NAMES[cur]==='suit'?'workshop':NAMES[cur],to=HOME?marks(false):null;let L=[];show({pic,to:to&&((W,H)=>L=to(W,H)),onfire(){const s=sky();if(s)L.forEach(p=>s.hide(p.i))},done(){if(OWN)setTimeout(()=>running||morph(NAMES.indexOf(OWN)),900)}}).catch(()=>{running=0;sit()})};
 // ---- start
 const KEY='cannon-seen',seen=()=>{try{return Date.now()-(+localStorage.getItem(KEY)||0)<72e6}catch(e){return false}},OPEN=HOME&&!calm&&(location.hash==='#cannon'||!seen()&&!location.hash&&scrollY<40);
 if(OPEN){b.classList.add('boom');if(self.SKY)SKY.hid=1}

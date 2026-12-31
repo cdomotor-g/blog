@@ -171,12 +171,12 @@ const far=(()=>{const n=520,P=new Float32Array(n*3),q=new Float32Array(n*2);for(
 // ---------- layout
 let cur=-1,vh=innerHeight;
 // GR: the linked ones, laid out as a square. CIRC: who gets a circle ("linked" or "all" in data/links.json)
-const GR=new Set((CFG.links||[]).flatMap(l=>[l[0],l[1]])),CIRC=o=>GR.has(o.d.id)||CFG.circles==='all',web=!SOLO&&GR.size?constellation(R,GREEN):null;
+const GR=new Set((CFG.links||[]).flatMap(l=>[l[0],l[1]])),CIRC=o=>GR.has(o.d.id)||CFG.circles==='all',FOUR=new Set(['flood-net','flood-radio','station-planner','pi-receiver']),web=!SOLO&&GR.size?constellation(R,GREEN):null;
 function place(){W=sec.clientWidth;vh=innerHeight;
  // big screens: the names and the title grow along with the projects
  const big_=SOLO||W<1500?1:clamp(Math.min(W/1440,vh/900),1,2);sec.style.setProperty('--k',big_.toFixed(3));
  if(SOLO){const s=sec.clientHeight;H=s;const o=O[0];o.x=W/2;o.y=s/2;o.r=Math.min(W*.46,s*.47)}
- else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,lone=O.filter(o=>!GR.has(o.d.id)),set=O.filter(o=>GR.has(o.d.id)),FIT=.84,NAME=30*big_;
+ else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,lone=O.filter(o=>!FOUR.has(o.d.id)),set=O.filter(o=>FOUR.has(o.d.id)),FIT=.84,NAME=30*big_;
  // the four sit in a square: names above the top two and below the bottom two, so the lines between the circles stay clear
  const square=(cx,y,c,gx,gy)=>set.forEach((o,i)=>{const row=i>>1;o.c=c;o.r=c*(o.d.fit||FIT);o.up=!row;o.x=cx+(i%2?1:-1)*(c+gx/2);o.y=y+c+row*(c*2+gy)});
  if(W<760||W<1000&&vh>W*1.1){// two on their own, the linked four, then the last one
@@ -185,8 +185,8 @@ function place(){W=sec.clientWidth;vh=innerHeight;
   square(W/2,y1,c,g,g);H=Math.max(vh,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+76)}
  else{// the lone ones stacked down the left, the linked four on the right
   H=Math.max(vh,620);const wd=Math.min(W-60,Math.max(1320,H*1.95)),x0=(W-wd)/2,c=Math.min((H-64-NAME*2-40)/4.8,wd*.54/5.4),gx=c*1.4,gy=c*.8,sw=c*4+gx,cy=(H+64)/2;
-  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-70)/4.5,150*big_*big_),y0=Math.max(top+26+r,H*.5);
-  lone.forEach((o,i)=>{o.r=r;const last=i===lone.length-1&&i%2===0;o.x=x0+lw*(last?.5:i%2?.76:.24);o.y=y0+(i>>1)*(r*2+30)+(i%2?16:0)});
+  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-70)/4.5,150*big_*big_),rows=Math.ceil(lone.length/2),step=r*2+NAME+12,y0=Math.max(top+24*big_+r,Math.min(H*.5,H-24-NAME-r-(rows-1)*step));
+  lone.forEach((o,i)=>{o.r=r;const last=i===lone.length-1&&i%2===0;o.x=x0+lw*(last?.5:i%2?.76:.24);o.y=y0+(i>>1)*step+(i%2?16:0)});
   square(x0+wd-sw/2,cy-c*2-gy/2,c,gx,gy);H=Math.max(H,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+90)}
  lone.forEach(o=>{if(CIRC(o)){o.c=o.r;o.r*=FIT}});
  if(web)web.place(O.filter(CIRC),(CFG.links||[]).filter(l=>l[2]).map(l=>[O.find(o=>o.d.id===l[0]),O.find(o=>o.d.id===l[1])]).filter(l=>l[0]&&l[1]),W,H);

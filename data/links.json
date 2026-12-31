@@ -6,6 +6,7 @@
   {"a": "flood-radio", "b": "pi-receiver", "draw": 1, "why": "Plug the radio into the Pi, and the Pi reads what it hears."},
   {"a": "station-planner", "b": "pi-receiver", "draw": 1, "why": "The planner can put a Pi receiver in your plan."},
   {"a": "station-planner", "b": "flood-net", "draw": 1, "why": "The planner shows how readings travel to Flood-Net."},
-  {"a": "station-planner", "b": "flood-radio", "draw": 0, "why": "The planner lists the radio as one way to listen."}
+  {"a": "station-planner", "b": "flood-radio", "draw": 0, "why": "The planner lists the radio as one way to listen."},
+  {"a": "homeschool", "b": "game1", "draw": 1, "why": "Lessons met in the game land in the app for a parent to approve."}
  ]
 }

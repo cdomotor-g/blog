@@ -1,4 +1,5 @@
-// Code on show: real lines from each project's public repo, wrapped to fit.
+// Code on show: real lines from each project's public repo, wrapped to fit. The homeschool app's
+// repo is private, so its lines were written for this site.
 export const ITEMS=[
 {id:'game1',models:['airship','lighthouse','ship'],view:{airship:[.9,.16,1.0,0],lighthouse:[.5,.2,1.06,0],ship:[.8,.2,1.12,0]},spin:'turn',code:
 `if (s.togo < 60) {
@@ -14,6 +15,23 @@ if (s.blown)
 if (s.engine < 0.05
     && !s.row)
   return 'engine';`},
+{id:'homeschool',models:['homeschool'],view:{homeschool:[-.42,.12,1.12,0]},spin:'swing',amp:.4,code:
+`const book = [];
+function found(what,
+    where) {
+  const page = {
+    what, where,
+    when: new Date(),
+    kept: false };
+  book.push(page);
+  return page;
+}
+// a parent says yes
+function keep(page) {
+  page.kept = true;
+  return book.filter(
+    p => p.kept);
+}`},
 {id:'ring-jet',models:['ring-jet'],view:{'ring-jet':[-1.02,.15,1.1,-.02]},spin:'swing',amp:.38,steps:['Cutaway','Solid','Water'],code:
 `def smooth(x0,r0,x1,r1,
     n=24):

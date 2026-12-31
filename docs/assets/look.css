@@ -88,3 +88,4 @@ dialog canvas{position:absolute;inset:0;width:100%!important;height:100%!importa
 @media(min-width:1800px) and (min-height:800px){.top,.in,.panel{zoom:1.15}#cam{width:112px;height:112px}#sky.solo{height:min(74vh,680px)}}
 @media(min-width:2300px) and (min-height:1000px){.top,.in,.panel{zoom:1.45}#cam{width:140px;height:140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pics .pn{grid-column:1/-1;color:var(--d);font-size:15px;margin-top:-6px}

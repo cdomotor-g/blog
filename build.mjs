@@ -13,6 +13,7 @@ const mm=f=>{const b=fs.readFileSync('src/print/'+f),n=b.readUInt32LE(80),lo=[1e
 const NAV=[['gallery/','Gallery','gallery'],['whats-new/','What’s new','news'],['blog/','Blog','blog'],['about/','About','about']];
 const write=(f,s)=>{const p=path.join(OUT,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s)};
 const ext=(R,u)=>/^https?:/.test(u)?`href="${u}" target="_blank" rel="noopener"`:`href="${R}${u}"`;
+const count=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][P.length]||P.length;
 const ic={still:'<button class="pill ic" id="still" type="button"></button>',x:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>',l:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 3.500L6 10l6.500 6.500"/></svg>',r:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 3.500L14 10l-6.500 6.500"/></svg>'};
 // own: the picture of Cam that belongs to a page. Pages without one go round all three (only where there is a pause button).
 function page(file,{title,desc,cur='',cls='',body,abs=false,sky=false,own=sky?'':'workshop'}){
@@ -53,7 +54,7 @@ for(const f of['look.css','icon.svg','icon-180.png','share.png'])fs.cpSync('src/
 write('.nojekyll','');if(S.domain)write('CNAME',S.domain);
 
 // ---- home
-page('index.html',{title:S.name,desc:S.tagline,cls:'home',sky:true,body:R=>`<main><section id="sky" aria-label="Seven things I’ve made"><canvas id="gl" aria-hidden="true"></canvas><div class="hd"><h1>Pick a star</h1><p class="sub">Seven things I’ve made. Touch one.</p></div><div class="labs"></div></section>
+page('index.html',{title:S.name,desc:S.tagline,cls:'home',sky:true,body:R=>`<main><section id="sky" aria-label="${count} things I’ve made"><canvas id="gl" aria-hidden="true"></canvas><div class="hd"><h1>Pick a star</h1><p class="sub">${count} things I’ve made. Touch one.</p></div><div class="labs"></div></section>
 <div class="flat">${P.map(p=>`<a href="${R}projects/${p.slug}/">${pic(R,p.img)}<b>${e(p.name)}</b></a>`).join('')}</div><noscript><style>#sky,#stars,#mb,#still{display:none}.flat{display:grid}</style></noscript>
 <div class="panel" aria-live="polite">${key}<div><h2 class="nm"></h2><p class="ln"></p></div><button class="rd x" type="button" aria-label="Close">${ic.x}</button><p class="note"></p><div class="with" aria-label="Works with"></div><p class="steps" aria-hidden="true"></p><div class="act"><button class="rd pv" type="button" aria-label="Previous">${ic.l}</button><a class="go" target="_blank" rel="noopener"></a><button class="rd nx" type="button" aria-label="Next">${ic.r}</button></div><a class="more">See how it works</a></div>
 <div class="in">
@@ -61,7 +62,7 @@ ${posts.length?`<section><h2>Fresh off the bench</h2><div class="posts">${posts.
 <section><h2>Right now</h2><div class="live" id="live" data-root="${R}"><svg class="clk" viewBox="0 0 360 250" role="img" aria-label="A gear clock showing your time"></svg><div><p class="k2" id="wk">Worked on lately</p><div class="warm" id="warm">${[...new Set(N.map(x=>x.project))].slice(0,3).map(s=>`<a href="${R}projects/${s}/">${pic(R,by[s].img)}<b>${e(by[s].name)}</b><span>${day(N.find(x=>x.project===s).date)}</span></a>`).join('')}</div></div></div></section>
 <section><h2>What’s new</h2>${news(R,4)}<a class="link" href="${R}whats-new/">All the news</a></section>
 <section><h2>Spin and print</h2>${strip(R,['ship','castle','medalstar','sub','drake'])}<a class="link" href="${R}gallery/">Open the gallery</a></section></div></main>
-<script>window.BENCH=${JSON.stringify({owner:S.github,map:Object.fromEntries(P.map(p=>[p.repo,{s:p.slug,n:p.name,i:p.img}]))})}</script><script src="${R}assets/js/now.js" defer></script>
+<script>window.BENCH=${JSON.stringify({owner:S.github,map:Object.fromEntries(P.filter(p=>p.repo).map(p=>[p.repo,{s:p.slug,n:p.name,i:p.img}]))})}</script><script src="${R}assets/js/now.js" defer></script>
 ${sky(R,{items:P.map(p=>skyItem(R,p)),circles:L.circles,links:L.links.map(l=>[l.a,l.b,l.draw])})}`});
 
 // ---- projects: the item itself on top, going from stars to code to the real thing
@@ -72,10 +73,10 @@ page(`projects/${p.slug}/index.html`,{title:p.name,desc:p.intro,cls:'proj',sky:t
 <section class="facts">${p.facts.map(([a,b])=>`<div><b>${e(a)}</b><span>${e(b)}</span></div>`).join('')}</section>
 ${p.path?`<section class="path">${[['station','A gauge sends a burst'],['mast','A hilltop passes it on'],['pi','A base station hears it'],['map','The map shows the links']].map(([i,t])=>`<div><img src="${R}assets/img/${i==='map'?'map.svg':i+'.webp'}" alt="" loading="lazy"><b>${t}</b></div>`).join('')}</section>`:''}
 ${p.strip?`<section>${strip(R,p.strip)}<a class="link" href="${R}gallery/">Spin and print them</a></section>`:''}
-${p.pics?`<section class="pics${p.pics.length===1?' one':''}">${p.pics.map(([f,c])=>`<figure><img src="${R}assets/pics/${f}.webp" alt="${e(c)}" loading="lazy"><figcaption>${e(c)}</figcaption></figure>`).join('')}</section>`:''}
+${p.pics?`<section class="pics${p.pics.length===1?' one':''}">${p.pics.map(([f,c])=>`<figure><img src="${R}assets/pics/${f}.webp" alt="${e(c)}" loading="lazy"><figcaption>${e(c)}</figcaption></figure>`).join('')}${p.picNote?`<p class="pn">${e(p.picNote)}</p>`:''}</section>`:''}
 ${goes.length?`<section><h2>Works with</h2><div class="goes">${goes.map(([q,w])=>`<a href="${R}projects/${q.slug}/">${pic(R,q.img)}<p><b>${e(q.name)}</b><span>${e(w)}</span></p></a>`).join('')}</div></section>`:''}
 ${late.length?`<section><h2>Lately</h2><ul class="late">${late.map(x=>`<li><span class="date">${day(x.date)}</span>${e(x.text)}</li>`).join('')}</ul></section>`:''}
-<a class="link" href="https://github.com/${S.github}/${p.repo}">See the code</a></div></main>
+${p.repo?`<a class="link" href="https://github.com/${S.github}/${p.repo}">See the code</a>`:''}</div></main>
 ${sky(R,{solo:p.slug,items:[skyItem(R,p)]})}`})}
 
 // ---- gallery

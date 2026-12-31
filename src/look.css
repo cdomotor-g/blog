@@ -21,9 +21,9 @@ nav{display:none;gap:4px;margin-right:8px}nav a{padding:11px 13px;font-weight:60
 /* the moving sky */
 #sky{position:relative;overflow:hidden;min-height:100vh;touch-action:pan-y;margin:0 0 40px}#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .open #sky{touch-action:none}.hd{position:absolute;left:var(--pad);right:var(--pad);top:calc(74px + env(safe-area-inset-top));pointer-events:none;transition:opacity .4s}.sub{color:var(--m);margin-top:8px}
-.home .hd h1{font-size:clamp(34px,9.4vw,64px)}.home .hd .sub{margin-top:6px}
+.home .hd h1{font-size:calc(clamp(34px,9.4vw,64px)*var(--k,1))}.home .hd .sub{margin-top:6px;font-size:calc(1em*var(--k,1))}
 .home #sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#000);pointer-events:none}
-.lab{position:absolute;display:flex;align-items:flex-end;justify-content:center;font-weight:600;font-size:16px;letter-spacing:-.01em;border-radius:24px;transition:opacity .35s,color .2s}.lab span{padding:2px 9px;white-space:nowrap;text-shadow:0 0 8px #000,0 0 3px #000}.lab:active{color:var(--g)}
+.lab{position:absolute;display:flex;align-items:flex-end;justify-content:center;font-weight:600;font-size:calc(16px*var(--k,1));letter-spacing:-.01em;border-radius:24px;transition:opacity .35s,color .2s}.lab span{padding:2px 9px;white-space:nowrap;text-shadow:0 0 8px #000,0 0 3px #000}.lab:active{color:var(--g)}
 .open .hd,.open .lab{opacity:0;pointer-events:none}
 .flat{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 14px;padding:110px var(--pad) 60px;text-align:center;font-weight:600}.flat img{height:140px;width:100%;object-fit:contain;margin-bottom:8px}.flat a:last-child:nth-child(odd){grid-column:1/-1}.nogl .flat{display:grid}.nogl.home #sky,.nogl #still{display:none}
 .panel{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:rgba(13,17,16,.94);border:1px solid var(--l);border-radius:26px;padding:18px 18px 8px;transform:translateY(24px);opacity:0;visibility:hidden;transition:.4s;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.open .panel{transform:none;opacity:1;visibility:visible}
@@ -84,4 +84,7 @@ dialog canvas{position:absolute;inset:0;width:100%!important;height:100%!importa
 .cam{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:20px}.me{order:2}.me+div{margin:0;order:1}.me.workshop,.me.grease{width:100%;margin:-22px 0 0}.me.workshop img,.me.grease img{aspect-ratio:1/.72;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 84%,transparent)}
 .me.suit{width:100%;margin:-26px 0 0}.me.suit img{aspect-ratio:504/680;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 76%,transparent),linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(transparent,#000 9%,#000 76%,transparent),linear-gradient(90deg,transparent,#000 22%)}}
 @media(min-width:1000px){nav{display:flex}}
+/* big screens: everything grows, not only the sky */
+@media(min-width:1800px) and (min-height:800px){.top,.in,.panel{zoom:1.15}#cam{width:112px;height:112px}#sky.solo{height:min(74vh,680px)}}
+@media(min-width:2300px) and (min-height:1000px){.top,.in,.panel{zoom:1.45}#cam{width:140px;height:140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

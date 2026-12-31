@@ -173,8 +173,10 @@ let cur=-1,vh=innerHeight;
 // GR: the linked ones, laid out as a square. CIRC: who gets a circle ("linked" or "all" in data/links.json)
 const GR=new Set((CFG.links||[]).flatMap(l=>[l[0],l[1]])),CIRC=o=>GR.has(o.d.id)||CFG.circles==='all',web=!SOLO&&GR.size?constellation(R,GREEN):null;
 function place(){W=sec.clientWidth;vh=innerHeight;
+ // big screens: the names and the title grow along with the projects
+ const big_=SOLO||W<1500?1:clamp(Math.min(W/1440,vh/900),1,2);sec.style.setProperty('--k',big_.toFixed(3));
  if(SOLO){const s=sec.clientHeight;H=s;const o=O[0];o.x=W/2;o.y=s/2;o.r=Math.min(W*.46,s*.47)}
- else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,lone=O.filter(o=>!GR.has(o.d.id)),set=O.filter(o=>GR.has(o.d.id)),FIT=.84,NAME=30;
+ else{const top=$('.hd').offsetTop+$('.hd').offsetHeight,lone=O.filter(o=>!GR.has(o.d.id)),set=O.filter(o=>GR.has(o.d.id)),FIT=.84,NAME=30*big_;
  // the four sit in a square: names above the top two and below the bottom two, so the lines between the circles stay clear
  const square=(cx,y,c,gx,gy)=>set.forEach((o,i)=>{const row=i>>1;o.c=c;o.r=c*(o.d.fit||FIT);o.up=!row;o.x=cx+(i%2?1:-1)*(c+gx/2);o.y=y+c+row*(c*2+gy)});
  if(W<760||W<1000&&vh>W*1.1){// two on their own, the linked four, then the last one
@@ -182,14 +184,14 @@ function place(){W=sec.clientWidth;vh=innerHeight;
   lone.forEach((o,i)=>{const last=i===lone.length-1&&i%2===0,b=i>1;o.r=r;o.x=W*(last?.5:i%2?.74:.26);o.y=b?y2+r+(i-2>>1)*(r*2+34):y0+(i%2?14:0)});
   square(W/2,y1,c,g,g);H=Math.max(vh,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+76)}
  else{// the lone ones stacked down the left, the linked four on the right
-  H=Math.max(vh,620);const wd=Math.min(W-60,1320),x0=(W-wd)/2,c=Math.min((H-64-NAME*2-40)/4.8,wd*.54/5.4),gx=c*1.4,gy=c*.8,sw=c*4+gx,cy=(H+64)/2;
-  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-70)/4.5,150),y0=Math.max(top+26+r,H*.5);
+  H=Math.max(vh,620);const wd=Math.min(W-60,Math.max(1320,H*1.95)),x0=(W-wd)/2,c=Math.min((H-64-NAME*2-40)/4.8,wd*.54/5.4),gx=c*1.4,gy=c*.8,sw=c*4+gx,cy=(H+64)/2;
+  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-70)/4.5,150*big_*big_),y0=Math.max(top+26+r,H*.5);
   lone.forEach((o,i)=>{o.r=r;const last=i===lone.length-1&&i%2===0;o.x=x0+lw*(last?.5:i%2?.76:.24);o.y=y0+(i>>1)*(r*2+30)+(i%2?16:0)});
   square(x0+wd-sw/2,cy-c*2-gy/2,c,gx,gy);H=Math.max(H,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+90)}
  lone.forEach(o=>{if(CIRC(o)){o.c=o.r;o.r*=FIT}});
  if(web)web.place(O.filter(CIRC),(CFG.links||[]).filter(l=>l[2]).map(l=>[O.find(o=>o.d.id===l[0]),O.find(o=>o.d.id===l[1])]).filter(l=>l[0]&&l[1]),W,H);
  sec.style.height=H+'px'}
- R.setPixelRatio(dpr);R.setSize(W,H,false);O.forEach(o=>{const k=o.c||o.r;o.b.style.cssText=`left:${o.x-k}px;top:${o.y-k-(o.up?30:0)}px;width:${k*2}px;height:${k*2+30}px;align-items:${o.up?'start':'end'}`})}
+ R.setPixelRatio(dpr);R.setSize(W,H,false);const nm=30*big_;O.forEach(o=>{const k=o.c||o.r;o.b.style.cssText=`left:${o.x-k}px;top:${o.y-k-(o.up?nm:0)}px;width:${k*2}px;height:${k*2+nm}px;align-items:${o.up?'start':'end'}`})}
 const pan=$('.panel');
 function big(){const top=58,pb=pan.getBoundingClientRect(),y1=pb.top||vh-230;const y=sec.getBoundingClientRect().top;const h=y1-top;const wide=innerWidth>=760;const r=Math.min(wide?W*.27:W*.47,h*.47);return[W/2,(top+y1)/2-y,r]}
 function with_(d){const w=$('.with'),l=(CFG.links||[]).filter(x=>x[0]===d.id||x[1]===d.id).map(x=>x[0]===d.id?x[1]:x[0]);w.hidden=!l.length;w.replaceChildren(...l.map(id=>{const k=O.findIndex(o=>o.d.id===id),b=document.createElement('button');b.type='button';b.textContent=O[k].d.name;b.onclick=()=>open(k);return b}))}
@@ -227,7 +229,7 @@ function drawItem(o,dt){const isO=SOLO||o.i===cur,off=cur>=0&&!isO;
    if(m.water&&m.water.ready&&e>WA){const w=m.water,q=w.U;w.t=(w.t||0)+dt*FL/w.dt;q.uT.value=w.t;q.uD.value=dpr;q.uRes.value.set(W*dpr,H*dpr);q.uFr.value=-1.6+(e-WA)*2.4;q.uVis.value=o.vis*(1-sm(T.r-.55,T.r+.15,t))*.95;q.uR.value=isO?1.75:1.32;q.uWd.value=isO?2:1.15;w.root.rotation.y=yaw;w.root.position.y=lift;if(q.uVis.value>.004)R.render(w.sc,cam)}}}
  else R.clearDepth();
  if(!(t>T.f+.05&&t<T.r)){u.uMV.value.copy(VW).multiply(tm.makeRotationY(yaw).setPosition(0,lift,0));u.uPM.value.copy(PJ);u.uCt.value.set(o.cx-W/2,H/2-o.cy);u.uRes.value.set(W,H);u.uAx.value.copy(m?m.ax:u.uAx.value);u.uD.value=dpr;u.uT.value=clock;u.uG.value=t<T.r?clamp((t-T.s)/(T.g-T.s)):1;u.uM.value=t<T.r?clamp((t-T.c)/(T.m-T.c)):1;u.uF.value=F;u.uX.value=uX;
-  const l=pt.lay;u.uEm.value=Math.min(o.cr*2/l.w,o.cr*1.86/l.h,o.c?o.c*.95/l.rad*(o.cr/o.r)*(1+clamp(o.cr/o.r-1)):1e3);/* in a circle the code keeps clear of its edge */u.uGl.value=clamp(o.cr*.078,6.5,14.5);u.uSp.value=o.cr;u.uVis.value=o.vis;u.uKeep.value=lerp(.5,1,clamp((o.cr-90)/90));{const G=l.g.length,y=(t-Y0)/(Y1-Y0),k=clamp(Math.floor(y*G),0,G);u.uY.value=t<T.r?y:9;const q=k<G?l.g[k]:[l.g[G-1][0]+.62,l.g[G-1][1]];u.uCa.value.set(q[0],q[1],t>Y0-.25&&t<T.c+.12?(y>1&&Math.floor((t-Y1)*7)%2===1?0:1):0)}ps.children.length=0;ps.children.push(pt.p);R.render(ps,cam)}
+  const l=pt.lay;u.uEm.value=Math.min(o.cr*2/l.w,o.cr*1.86/l.h,o.c?o.c*.95/l.rad*(o.cr/o.r)*(1+clamp(o.cr/o.r-1)):1e3);/* in a circle the code keeps clear of its edge */u.uGl.value=clamp(o.cr*.078,6.5,26);u.uSp.value=o.cr;u.uVis.value=o.vis;u.uKeep.value=lerp(.5,1,clamp((o.cr-90)/90));{const G=l.g.length,y=(t-Y0)/(Y1-Y0),k=clamp(Math.floor(y*G),0,G);u.uY.value=t<T.r?y:9;const q=k<G?l.g[k]:[l.g[G-1][0]+.62,l.g[G-1][1]];u.uCa.value.set(q[0],q[1],t>Y0-.25&&t<T.c+.12?(y>1&&Math.floor((t-Y1)*7)%2===1?0:1):0)}ps.children.length=0;ps.children.push(pt.p);R.render(ps,cam)}
  if(isO){let n=t<T.s+.9||t>T.r+.7?0:t<T.c+.6?1:t<T.h+.4?2:3;if(m&&m.water&&n===3){n=e>WA+.2?5:e>.7?4:3;keyb.classList.toggle('on',n===5&&t<T.r)}else keyb.classList.remove('on');if(n!==o.sn){o.sn=n;steps.forEach((b,i)=>b.classList.toggle('on',i===n))}}
 }
 let last=0,slow=0,seen=0;const stats=[];

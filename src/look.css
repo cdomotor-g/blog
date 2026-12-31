@@ -85,8 +85,8 @@ dialog canvas{position:absolute;inset:0;width:100%!important;height:100%!importa
 .me.suit{width:100%;margin:-26px 0 0}.me.suit img{aspect-ratio:504/680;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 76%,transparent),linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(transparent,#000 9%,#000 76%,transparent),linear-gradient(90deg,transparent,#000 22%)}}
 @media(min-width:1000px){nav{display:flex}}
 /* big screens: everything grows, not only the sky */
-@media(min-width:1800px) and (min-height:800px){.top,.in,.panel{zoom:1.15}#cam{width:112px;height:112px}#sky.solo{height:min(74vh,680px)}}
-@media(min-width:2300px) and (min-height:1000px){.top,.in,.panel{zoom:1.45}#cam{width:140px;height:140px}}
-@media(min-width:3000px) and (min-height:1500px){.top,.in,.panel{zoom:1.95}#cam{width:180px;height:180px}}
+@media(min-width:1800px) and (min-height:800px){.top,.in,.panel{zoom:1.15}.home .hd{top:84px}#cam{width:112px;height:112px}#sky.solo{height:min(74vh,680px)}}
+@media(min-width:2300px) and (min-height:1000px){.top,.in,.panel{zoom:1.45}.home .hd{top:104px}#cam{width:140px;height:140px}}
+@media(min-width:3000px) and (min-height:1500px){.top,.in,.panel{zoom:1.95}.home .hd{top:138px}#cam{width:180px;height:180px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .pics .pn{grid-column:1/-1;color:var(--d);font-size:15px;margin-top:-6px}

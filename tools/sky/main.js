@@ -185,7 +185,7 @@ function place(){W=sec.clientWidth;vh=innerHeight;
   square(W/2,y1,c,g,g);H=Math.max(vh,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+76)}
  else{// the lone ones stacked down the left, the linked four on the right
   H=Math.max(vh,620);const wd=Math.min(W-60,Math.max(1320,H*1.95)),x0=(W-wd)/2,c=Math.min((H-64-NAME*2-40)/4.8,wd*.54/5.4),gx=c*1.4,gy=c*.8,sw=c*4+gx,cy=(H+64)/2;
-  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-70)/4.5,150*big_*big_),rows=Math.ceil(lone.length/2),step=r*2+NAME+12,y0=Math.max(top+24*big_+r,Math.min(H*.5,H-24-NAME-r-(rows-1)*step));
+  const lw=wd-sw-50,r=Math.min(lw*.235,(H-top-24*big_-36-NAME*2)/4.05,150*big_*big_),rows=Math.ceil(lone.length/2),step=r*2+NAME+12,y0=Math.max(top+24*big_+r,Math.min(H*.5,H-24-NAME-r-(rows-1)*step));
   lone.forEach((o,i)=>{o.r=r;const last=i===lone.length-1&&i%2===0;o.x=x0+lw*(last?.5:i%2?.76:.24);o.y=y0+(i>>1)*step+(i%2?16:0)});
   square(x0+wd-sw/2,cy-c*2-gy/2,c,gx,gy);H=Math.max(H,O.reduce((m,o)=>Math.max(m,o.y+o.r),0)+90)}
  lone.forEach(o=>{if(CIRC(o)){o.c=o.r;o.r*=FIT}});
